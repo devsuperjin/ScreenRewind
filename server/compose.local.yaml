@@ -1,0 +1,50 @@
+# Local deployment used on this machine (AMD Ryzen AI MAX+ 395 / gfx1151).
+#
+# Unlike `compose.yaml` (official vLLM ROCm image), this uses the locally built
+# ROCm vLLM/Triton image that is already present on the host and has been verified
+# with this GPU:
+#   image    : vllm-triton-base:20261019   (vLLM 0.32.1rc1.dev, torch 2.12+rocm10.0,
+#              PYTORCH_ROCM_ARCH includes gfx1151)
+#   weights  : /mnt/ai_toolpartition/recall-embedding/models/qwen3-vl-embedding-2b
+#              (Qwen/Qwen3-VL-Embedding-2B, 4.26 GB, downloaded via ModelScope)
+#   runtime  : /mnt/ai_toolpartition/recall-embedding/{hf,logs}
+#
+# Start with `docker compose -f server/compose.local.yaml up -d`, or use the
+# helper on the data partition: /mnt/ai_toolpartition/recall-embedding/run.sh 2b
+services:
+  embedding:
+    image: vllm-triton-base:20261019
+    container_name: recall-embedding
+    restart: unless-stopped
+    entrypoint: /opt/python/bin/vllm
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - video
+    ipc: host
+    security_opt:
+      - seccomp=unconfined
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /mnt/ai_toolpartition/recall-embedding/models/qwen3-vl-embedding-2b:/models/qwen3-vl-embedding-2b:ro
+      - /mnt/ai_toolpartition/recall-embedding/hf:/root/.cache/huggingface
+    environment:
+      HF_HOME: /root/.cache/huggingface
+      HSA_NO_SCRATCH_RECLAIM: "1"
+    command: >
+      serve /models/qwen3-vl-embedding-2b
+      --runner pooling
+      --dtype bfloat16
+      --host 0.0.0.0
+      --port 8000
+      --max-model-len 8192
+      --gpu-memory-utilization 0.35
+      --served-model-name Qwen/Qwen3-VL-Embedding-2B
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 300s

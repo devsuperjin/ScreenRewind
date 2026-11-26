@@ -1,0 +1,49 @@
+{
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "Qwen/Qwen3-VL-Embedding-2B",
+  "status": "PASS",
+  "failed": 0,
+  "skipped": 0,
+  "steps": [
+    {
+      "step": "health",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:8000/v1"
+    },
+    {
+      "step": "models",
+      "status": "PASS",
+      "detail": "Qwen/Qwen3-VL-Embedding-2B"
+    },
+    {
+      "step": "text-embedding",
+      "status": "PASS",
+      "detail": "dimension=2048 norm=1.0000"
+    },
+    {
+      "step": "image-embedding",
+      "status": "PASS",
+      "detail": "dimension=2048 norm=1.0000"
+    },
+    {
+      "step": "image+ocr-embedding",
+      "status": "PASS",
+      "detail": "dimension=2048 norm=1.0000"
+    },
+    {
+      "step": "dimension-consistency",
+      "status": "PASS",
+      "detail": "text=2048, joint=2048"
+    },
+    {
+      "step": "cross-modal-retrieval",
+      "status": "PASS",
+      "detail": "match=0.3763 > other=-0.0254"
+    },
+    {
+      "step": "elapsed_seconds",
+      "status": "INFO",
+      "detail": "0.70"
+    }
+  ]
+}

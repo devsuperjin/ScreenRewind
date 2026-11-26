@@ -1,0 +1,57 @@
+capture:
+  enabled: false
+  backend: auto
+  interval_seconds: 5.0
+  keyframe_interval_seconds: 60.0
+  max_queue_size: 4
+  monitors: []
+  image_scale: 1.0
+ocr:
+  enabled: true
+  engine: rapidocr
+  provider: cpu
+  languages:
+    - zh
+    - en
+  workers: 1
+  min_confidence: 0.5
+  max_retries: 3
+embedding:
+  base_url: http://127.0.0.1:8000/v1
+  api_key_env: RECALL_EMBEDDING_API_KEY
+  model: Qwen/Qwen3-VL-Embedding-2B
+  model_revision: unknown
+  timeout_seconds: 60.0
+  concurrency: 2
+  max_retries: 5
+  max_image_pixels: 1048576
+  normalize: true
+  verify_tls: true
+deduplication:
+  exact_hash: true
+  perceptual_hash: true
+  phash_threshold: 4
+  ocr_aware: true
+  semantic_enabled: false
+  semantic_threshold: 0.98
+  time_window_seconds: 60.0
+storage:
+  retention_days: 30
+  quota_gb: 20.0
+  image_format: webp
+  image_quality: 85
+  thumbnail_width: 320
+  data_dir: null
+retrieval:
+  metric: cosine
+  top_k: 20
+  index_type: flat
+privacy:
+  require_consent: true
+  pause_on_screen_lock: true
+  sensitive_content_policy: skip
+  excluded_applications: []
+  excluded_window_patterns: []
+logging:
+  level: INFO
+  log_sensitive_payloads: false

@@ -1,0 +1,24 @@
+[Unit]
+Description=Recall background capture service
+Documentation=file://%h/.local/share/recall
+# The daemon captures the graphical session; start it after the session exists.
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/recall service _daemon
+Restart=on-failure
+RestartSec=5
+# Keep the service in the user's session environment (Wayland/X11 variables).
+PassEnvironment=DISPLAY WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_RUNTIME_DIR
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/recall %h/.config/recall %h/.local/state/recall %h/.cache/recall
+# Adjust if your runtime dir differs.
+Environment=XDG_RUNTIME_DIR=/run/user/%U
+
+[Install]
+WantedBy=graphical-session.target

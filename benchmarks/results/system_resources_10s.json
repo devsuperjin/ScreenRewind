@@ -1,0 +1,318 @@
+{
+  "benchmark": "system_resources",
+  "schema_version": 1,
+  "status": "OK",
+  "mode": "inprocess_mock_capture",
+  "reason": null,
+  "started_at_utc": "2026-11-26T06:42:10.263+00:00",
+  "finished_at_utc": "2026-11-26T06:42:21.504+00:00",
+  "output_path": "benchmarks/results/system_resources_10s.json",
+  "params": {
+    "duration_seconds": 10.0,
+    "interval_seconds": 2.0,
+    "capture_interval_seconds": 2.0,
+    "capture_backend": "mock (synthetic frames, real local OCR)",
+    "ocr_workers": 1,
+    "data_dir": "temporary (removed)"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "hostname": "benchmark-host",
+    "cwd": ".",
+    "numpy": "2.5.5",
+    "pyarrow": "21.0.0",
+    "pillow": "11.3.0",
+    "lancedb": "0.29.2"
+  },
+  "gpu": {
+    "start": {
+      "available": true,
+      "source": "amd-smi metric --json",
+      "captured_at_utc": "2026-11-26T06:42:10.263+00:00",
+      "gpu_index": 0,
+      "utilization_percent": null,
+      "vram_used_mb": 1725.0,
+      "vram_total_mb": 2048.0,
+      "power_w": null,
+      "temperature_c": 39.0,
+      "error": null
+    },
+    "end": {
+      "available": true,
+      "source": "amd-smi metric --json",
+      "captured_at_utc": "2026-11-26T06:42:21.440+00:00",
+      "gpu_index": 0,
+      "utilization_percent": null,
+      "vram_used_mb": 1750.0,
+      "vram_total_mb": 2048.0,
+      "power_w": null,
+      "temperature_c": 40.0,
+      "error": null
+    }
+  },
+  "embedding": {
+    "available": false,
+    "health_check": false,
+    "dimension": null,
+    "error": "EmbeddingUnavailable: embedding server unreachable: ConnectError",
+    "base_url": "http://127.0.0.1:8000/v1",
+    "model": "Qwen/Qwen3-VL-Embedding-2B"
+  },
+  "warmup": {
+    "ocr_warmup_ms": 710.874,
+    "snapshot_id": "4361ad65675a4e3da98131707edcbcc3",
+    "capture_ms": 9.5489,
+    "note": "deleted before measurement; excluded from all metrics",
+    "ocr_duration_ms": 450.9146,
+    "ocr_wall_ms": 643.5529,
+    "deleted": true
+  },
+  "samples": [
+    {
+      "elapsed_seconds": 2.003,
+      "cpu_percent": 665.592,
+      "cpu_percent_normalized": 20.8,
+      "rss_mb": 293.422,
+      "threads": 224,
+      "embedding_queue_depth": 1,
+      "failed_tasks": 0,
+      "embedding_worker_failures": 0,
+      "capture_queue_depth": 0,
+      "storage_total_bytes": 13918,
+      "storage_dir_bytes": 289798,
+      "snapshots": 1,
+      "indexed": 0
+    },
+    {
+      "elapsed_seconds": 4.004,
+      "cpu_percent": 687.634,
+      "cpu_percent_normalized": 21.489,
+      "rss_mb": 293.473,
+      "threads": 224,
+      "embedding_queue_depth": 2,
+      "failed_tasks": 0,
+      "embedding_worker_failures": 0,
+      "capture_queue_depth": 0,
+      "storage_total_bytes": 23530,
+      "storage_dir_bytes": 365330,
+      "snapshots": 2,
+      "indexed": 0
+    },
+    {
+      "elapsed_seconds": 6.006,
+      "cpu_percent": 667.638,
+      "cpu_percent_normalized": 20.864,
+      "rss_mb": 293.5,
+      "threads": 224,
+      "embedding_queue_depth": 3,
+      "failed_tasks": 0,
+      "embedding_worker_failures": 0,
+      "capture_queue_depth": 0,
+      "storage_total_bytes": 33310,
+      "storage_dir_bytes": 453390,
+      "snapshots": 3,
+      "indexed": 0
+    },
+    {
+      "elapsed_seconds": 8.007,
+      "cpu_percent": 659.203,
+      "cpu_percent_normalized": 20.6,
+      "rss_mb": 293.508,
+      "threads": 224,
+      "embedding_queue_depth": 4,
+      "failed_tasks": 0,
+      "embedding_worker_failures": 0,
+      "capture_queue_depth": 0,
+      "storage_total_bytes": 42914,
+      "storage_dir_bytes": 528914,
+      "snapshots": 4,
+      "indexed": 0
+    },
+    {
+      "elapsed_seconds": 10.002,
+      "cpu_percent": 642.781,
+      "cpu_percent_normalized": 20.087,
+      "rss_mb": 295.152,
+      "threads": 223,
+      "embedding_queue_depth": 5,
+      "failed_tasks": 0,
+      "embedding_worker_failures": 0,
+      "capture_queue_depth": 0,
+      "storage_total_bytes": 52518,
+      "storage_dir_bytes": 616798,
+      "snapshots": 5,
+      "indexed": 0
+    }
+  ],
+  "ocr_samples": [
+    {
+      "duration_ms": 418.9003,
+      "wall_ms": 419.3155,
+      "chars": 264
+    },
+    {
+      "duration_ms": 435.1603,
+      "wall_ms": 435.4859,
+      "chars": 265
+    },
+    {
+      "duration_ms": 419.1,
+      "wall_ms": 419.4212,
+      "chars": 270
+    },
+    {
+      "duration_ms": 410.4964,
+      "wall_ms": 410.9928,
+      "chars": 269
+    },
+    {
+      "duration_ms": 397.8803,
+      "wall_ms": 398.3105,
+      "chars": 261
+    }
+  ],
+  "summary": {
+    "sample_count": 5,
+    "duration_seconds": 10.003,
+    "cpu_percent": {
+      "mean": 664.57,
+      "max": 687.634,
+      "note": "process-wide CPU including OCR and embedding threads; relative to one core."
+    },
+    "cpu_percent_normalized": {
+      "mean": 20.768,
+      "max": 21.489,
+      "note": "same values divided by os.cpu_count()."
+    },
+    "rss_mb": {
+      "mean": 293.811,
+      "max": 295.152
+    },
+    "ocr_latency": {
+      "count": 5,
+      "min_ms": 397.8803,
+      "mean_ms": 416.3075,
+      "p50_ms": 418.9003,
+      "p95_ms": 431.9482,
+      "p99_ms": 434.5179,
+      "max_ms": 435.1603,
+      "method": "linear interpolation over sorted raw samples"
+    },
+    "ocr_latency_source": "instrumented OCRWorker.recognize_with_retry",
+    "capture_latency": {
+      "count": 5,
+      "min_ms": 3.6635,
+      "mean_ms": 3.8636,
+      "p50_ms": 3.7859,
+      "p95_ms": 4.2096,
+      "p99_ms": 4.294,
+      "max_ms": 4.3151,
+      "method": "linear interpolation over sorted raw samples"
+    },
+    "embedding_queue_depth": {
+      "mean": 3.0,
+      "max": 5
+    },
+    "failed_tasks": 0,
+    "embedding_worker_failures": 0,
+    "embedding_worker_last_error": null,
+    "storage_growth_bytes": 48422,
+    "storage_growth_bytes_per_second": 4840.795,
+    "storage_baseline_bytes": 4096,
+    "storage_final_bytes": 52518,
+    "storage_dir_growth_bytes": 402742,
+    "measurement_snapshots": 5,
+    "queue_latency": {
+      "count": 0,
+      "min_ms": null,
+      "mean_ms": null,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "max_ms": null
+    },
+    "end_to_end_indexing_latency": {
+      "count": 0,
+      "min_ms": null,
+      "mean_ms": null,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "max_ms": null
+    }
+  },
+  "pipeline": {
+    "capture": {
+      "running": false,
+      "paused": false,
+      "paused_reason": null,
+      "consent_granted": true,
+      "backend": "mock",
+      "interval_seconds": 2.0,
+      "capture_enabled": true,
+      "last_capture_ms": 1795675339446,
+      "queue_size": 0,
+      "queue_dropped": 0,
+      "dedup": {
+        "captured": 6,
+        "kept": 6,
+        "skipped_exact": 0,
+        "skipped_similar": 0,
+        "kept_ocr_change": 0,
+        "kept_keyframe": 0
+      },
+      "stats": {
+        "frames_captured": 5,
+        "snapshots_created": 6,
+        "skipped_excluded": 0,
+        "skipped_duplicate": 0,
+        "skipped_sensitive": 0,
+        "redacted": 0,
+        "ocr_failures": 0,
+        "capture_errors": 0
+      },
+      "tasks": {
+        "PENDING": 5
+      },
+      "pending_tasks": 5,
+      "last_error": null
+    },
+    "tasks": {
+      "PENDING": 5
+    },
+    "storage": {
+      "snapshots": 5,
+      "indexed": 0,
+      "pending_embedding": 5,
+      "failed": 0,
+      "applications": [
+        "MockTerminal"
+      ],
+      "image_bytes": 48422,
+      "vector_bytes": 0,
+      "metadata_bytes": 4096,
+      "total_bytes": 52518,
+      "data_dir": "./benchmarks/results/tmp/system-dx6kq2h4",
+      "retention_days": 30,
+      "quota_gb": 20
+    }
+  },
+  "db_metrics": {
+    "db_path": "./benchmarks/results/tmp/system-dx6kq2h4/metadata.db",
+    "available": true,
+    "error": null,
+    "ocr_latency_ms": [],
+    "queue_latency_ms": [],
+    "end_to_end_latency_ms": [],
+    "failed_tasks": 0
+  },
+  "limitations": [
+    "Capture is the deterministic mock backend, so capture latency measures synthetic frame rendering, not X11/Wayland screen grabbing.",
+    "OCR is the real local RapidOCR engine in the real CaptureService.",
+    "With no embedding server, end-to-end indexing latency has no samples and the queue grows; that absence is explicit, not filled in.",
+    "The in-process measurement includes the benchmark process overhead itself."
+  ]
+}

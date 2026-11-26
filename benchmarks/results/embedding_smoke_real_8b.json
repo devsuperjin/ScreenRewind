@@ -1,0 +1,49 @@
+{
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "recall-embedding",
+  "status": "PASS",
+  "failed": 0,
+  "skipped": 0,
+  "steps": [
+    {
+      "step": "health",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:8000/v1"
+    },
+    {
+      "step": "models",
+      "status": "PASS",
+      "detail": "recall-embedding"
+    },
+    {
+      "step": "text-embedding",
+      "status": "PASS",
+      "detail": "dimension=4096 norm=1.0000"
+    },
+    {
+      "step": "image-embedding",
+      "status": "PASS",
+      "detail": "dimension=4096 norm=1.0000"
+    },
+    {
+      "step": "image+ocr-embedding",
+      "status": "PASS",
+      "detail": "dimension=4096 norm=1.0000"
+    },
+    {
+      "step": "dimension-consistency",
+      "status": "PASS",
+      "detail": "text=4096, joint=4096"
+    },
+    {
+      "step": "cross-modal-retrieval",
+      "status": "PASS",
+      "detail": "match=0.3021 > other=0.2355"
+    },
+    {
+      "step": "elapsed_seconds",
+      "status": "INFO",
+      "detail": "1.50"
+    }
+  ]
+}

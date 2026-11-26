@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Recall
+GenericName=Desktop Semantic Memory
+Comment=Search your own screen history locally
+Exec=recall ui
+Icon=recall
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=recall;search;memory;screenshot;ocr;
+StartupNotify=true
+X-GNOME-Autostart-enabled=false
