@@ -183,6 +183,24 @@ was identical to the previous one, so change detection skipped it and the timeli
 
 Verified: 118 → 123 snapshots across a pause/resume cycle with a static screen.
 
+## Silent PipeWire freeze and stale UI config (2026-11-27, later)
+
+Two more issues found while validating the 8B switch:
+
+1. **Capture appeared alive but was frozen.** GNOME stopped delivering frames;
+   the backend kept returning the cached last frame, so change detection saw an
+   unchanged screen forever while the status bar still said "recording". The
+   capture service now watches the age of the newest PipeWire sample: on resume a
+   frame older than 20 s, or while running older than 120 s, triggers a rebuild of
+   the portal session (restore token makes it prompt-free) and resets dedup.
+2. **The GUI showed the old model.** The window process predated the config
+   change and loads `config.yaml` at startup. The UI was restarted; the status
+   bar tooltip now shows the running model and base URL, and Settings reflects
+   `Qwen/Qwen3-VL-Embedding-8B`.
+
+Verified after the fixes: fresh snapshots every few seconds (166 total), 8B
+4096-dimensional index with 165/166 indexed, no pending tasks.
+
 ## Known gaps / next steps
 
 1. Validate restore-token reuse across daemon restarts (the token is persisted and

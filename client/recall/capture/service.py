@@ -84,6 +84,7 @@ class CaptureService:
         self._last_recovery = 0.0
         self._last_frame_mono = 0.0
         self._initializing = False
+        self._resume_pending = False
 
     # -- lifecycle -------------------------------------------------------
     @property
@@ -116,6 +117,7 @@ class CaptureService:
             # Keep the very next frame so the user immediately sees that
             # recording resumed, even if the screen has not changed.
             self.detector.force_keep_next()
+            self._resume_pending = True
             self._last_wall = time.time()
             self._last_mono = time.monotonic()
             logger.info("capture resumed")
@@ -165,6 +167,7 @@ class CaptureService:
         if self.paused or not self.running:
             return
         await self._check_wake_from_sleep()
+        await self._check_stale_stream()
         if self.config.privacy.pause_on_screen_lock and await asyncio.to_thread(screen_locked):
             self._pause_reason = "screen-locked"
             return
@@ -201,6 +204,29 @@ class CaptureService:
         if gap > 30.0:
             logger.info("system resumed after ~%.0fs sleep; reinitializing capture", gap)
             await self._recover_backend("resumed from sleep", force=True)
+
+    def _sample_age(self) -> float | None:
+        probe = getattr(self.backend, "sample_age_seconds", None)
+        return probe() if callable(probe) else None
+
+    async def _check_stale_stream(self) -> None:
+        """A suspended/locked GNOME session can silently stop the PipeWire stream.
+
+        Frames keep being returned from the cache, so change detection sees an
+        unchanged screen forever. Detect it via the sample age and rebuild the
+        portal session (restore token makes this prompt-free on GNOME).
+        """
+        age = self._sample_age()
+        if age is None:
+            return
+        interval = self.config.capture.interval_seconds
+        threshold = 20.0 if self._resume_pending else 120.0
+        if age > threshold:
+            reason = "stale stream after resume" if self._resume_pending else "stale stream"
+            logger.warning("newest frame is %.0fs old (%s); reinitializing capture",
+                           age, reason)
+            await self._recover_backend(reason, force=True)
+        self._resume_pending = False
 
     async def _recover_backend(self, reason: str, *, force: bool = False) -> None:
         if self.backend is None:

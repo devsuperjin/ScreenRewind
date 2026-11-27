@@ -1,6 +1,6 @@
 {
   "base_url": "http://127.0.0.1:8000/v1",
-  "model": "recall-embedding",
+  "model": "Qwen/Qwen3-VL-Embedding-8B",
   "status": "PASS",
   "failed": 0,
   "skipped": 0,
@@ -13,7 +13,7 @@
     {
       "step": "models",
       "status": "PASS",
-      "detail": "recall-embedding"
+      "detail": "Qwen/Qwen3-VL-Embedding-8B"
     },
     {
       "step": "text-embedding",
@@ -38,12 +38,12 @@
     {
       "step": "cross-modal-retrieval",
       "status": "PASS",
-      "detail": "match=0.3021 > other=0.2355"
+      "detail": "match=0.3068 > other=0.2338"
     },
     {
       "step": "elapsed_seconds",
       "status": "INFO",
-      "detail": "1.50"
+      "detail": "1.78"
     }
   ]
 }

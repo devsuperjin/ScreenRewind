@@ -1,0 +1,1475 @@
+{
+  "benchmark": "retrieval_accuracy",
+  "schema_version": 1,
+  "status": "OK",
+  "reason": null,
+  "started_at_utc": "2026-11-27T05:35:23.849+00:00",
+  "finished_at_utc": "2026-11-27T05:35:46.480+00:00",
+  "output_path": "benchmarks/results/retrieval_real_8b.json",
+  "params": {
+    "top_k": 10,
+    "passes": [
+      "image_only",
+      "image_plus_ocr"
+    ],
+    "queries": 10,
+    "fixtures": 8,
+    "metric_note": "Recall@1/5/10 and MRR are computed over the full fixture ranking; top_k only limits the ranked list stored per query."
+  },
+  "server": {
+    "base_url": "http://127.0.0.1:8000/v1",
+    "model": "Qwen/Qwen3-VL-Embedding-8B",
+    "dimension": 4096,
+    "model_info": {
+      "object": "list",
+      "data": [
+        {
+          "id": "Qwen/Qwen3-VL-Embedding-8B",
+          "object": "model",
+          "created": 1795757746,
+          "owned_by": "vllm",
+          "root": "/models/qwen3-vl-embedding-8b",
+          "parent": null,
+          "max_model_len": 8192,
+          "permission": [
+            {
+              "id": "modelperm-9b072cf91dab582d",
+              "object": "model_permission",
+              "created": 1795757746,
+              "allow_create_engine": false,
+              "allow_sampling": true,
+              "allow_logprobs": true,
+              "allow_search_indices": false,
+              "allow_view": true,
+              "allow_fine_tuning": false,
+              "organization": "*",
+              "group": null,
+              "is_blocking": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "health_check": {
+    "checked": true,
+    "ok": true,
+    "error": null,
+    "duration_ms": 16.223
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "hostname": "SUT-002",
+    "cwd": "/home/amd/ScreenRewind",
+    "numpy": "2.5.5",
+    "pyarrow": "21.0.0",
+    "pillow": "11.3.0",
+    "lancedb": "0.29.2"
+  },
+  "ocr": {
+    "engine": "rapidocr-1.4.4",
+    "available": true,
+    "error": null,
+    "fallbacks": 0,
+    "fixtures": {
+      "jenkins_gpu_error": {
+        "engine": "rapidocr-1.4.4",
+        "ok": true,
+        "raw_text": "jenkins-build - bash - 120x38\nTerminal\nJenkins\nBuild #4821\n$ systemctl status jenkins\njenkins.service - Jenkins Continuous Integration Server\nLoaded: loaded (/lib/systemd/system/jenkins.service; enabled)\nActive: failed (Result: exit-code) since Wed 2026-11-26 08:14:02 CST\nProcess: 4211 ExecStart=/usr/bin/java -jar jenkins.war (code=exited)\njenkins[4211]: Starting Jenkins Continuous Integration Server\njenkins[421l]: ERROR: GPU initialization error code Ox1F\njenkins[4211]: HIP error: no R0Cm-capable device found\njenkins[421l]: Build step 'Run GPU tests' marked build as failure\njenkins[421l]: Finished: FAILURE\n$ rocminfo I grep gfx\ngfx1151\n$ echo $?\nbuild failed - GPU tests could not initialize RoCm",
+        "used_text": "jenkins-build - bash - 120x38\nTerminal\nJenkins\nBuild #4821\n$ systemctl status jenkins\njenkins.service - Jenkins Continuous Integration Server\nLoaded: loaded (/lib/systemd/system/jenkins.service; enabled)\nActive: failed (Result: exit-code) since Wed 2026-11-26 08:14:02 CST\nProcess: 4211 ExecStart=/usr/bin/java -jar jenkins.war (code=exited)\njenkins[4211]: Starting Jenkins Continuous Integration Server\njenkins[421l]: ERROR: GPU initialization error code Ox1F\njenkins[4211]: HIP error: no R0Cm-capable device found\njenkins[421l]: Build step 'Run GPU tests' marked build as failure\njenkins[421l]: Finished: FAILURE\n$ rocminfo I grep gfx\ngfx1151\n$ echo $?\nbuild failed - GPU tests could not initialize RoCm",
+        "chars": 705,
+        "duration_ms": 1591.2758,
+        "wall_ms": 1801.5212,
+        "fallback": false,
+        "fallback_reason": null,
+        "error": null
+      },
+      "python_source": {
+        "engine": "rapidocr-1.4.4",
+        "ok": true,
+        "raw_text": "attention.py - recall/retrieval\nattention.py\nvector_store.py\nengine.py\nimport math\nimport torch\nimport torch.nn.functional as F\n3\n4\ndef scaled_dot_product_attention(q, k, V, mask=None) :\n5\n\"\"\"Attention(Q, K, V) = softmax(Q K^T / sqrt(d_k)) V\"\"\"\n6\n7\nd_k = q.size(-1)\n8\nscores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(d_k)\nif mask is not None:\n9\n10\nscores = scores.masked_fill(mask == 0, float(\"-inf\"))\n11\nweights = F.softmax(scores, dim=-1)\n12\noutput = torch.matmul(weights, v)\n13\nreturn output, weights\n14\n15\nclass MultiHeadAttention(torch.nn.Module) :\n16\ndef __init__(self, d_model=768, heads=12) :\n17\nsuper()._init_()\n18\nself.heads = heads\nself.d_model = d_model\n19\n20\n21\ndef forward(self, query, key, value):\n22\n# split into heads, apply attention, concatenate\n23\nreturn self.project(output)\n24\n# ToDo: add rotary positional encoding for long screenshots",
+        "used_text": "attention.py - recall/retrieval\nattention.py\nvector_store.py\nengine.py\nimport math\nimport torch\nimport torch.nn.functional as F\n3\n4\ndef scaled_dot_product_attention(q, k, V, mask=None) :\n5\n\"\"\"Attention(Q, K, V) = softmax(Q K^T / sqrt(d_k)) V\"\"\"\n6\n7\nd_k = q.size(-1)\n8\nscores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(d_k)\nif mask is not None:\n9\n10\nscores = scores.masked_fill(mask == 0, float(\"-inf\"))\n11\nweights = F.softmax(scores, dim=-1)\n12\noutput = torch.matmul(weights, v)\n13\nreturn output, weights\n14\n15\nclass MultiHeadAttention(torch.nn.Module) :\n16\ndef __init__(self, d_model=768, heads=12) :\n17\nsuper()._init_()\n18\nself.heads = heads\nself.d_model = d_model\n19\n20\n21\ndef forward(self, query, key, value):\n22\n# split into heads, apply attention, concatenate\n23\nreturn self.project(output)\n24\n# ToDo: add rotary positional encoding for long screenshots",
+        "chars": 867,
+        "duration_ms": 2066.9598,
+        "wall_ms": 2072.9728,
+        "fallback": false,
+        "fallback_reason": null,
+        "error": null
+      },
+      "github_actions": {
+        "engine": "rapidocr-1.4.4",
+        "ok": true,
+        "raw_text": "GitHub Actions recall / desktop-memory\nbuild #1284\nWorkflowruns\nx Job failed - integration\nlint\nUnit tests failed in tests/unit/test_embedding_client.py\n√ unit tests\nx integration\nintegration ·logs\nO e2e (skipped)\nRun pytest -q -m unit\nFAILURES\ntest_retry_on_timeout\nasync def test_retry_on_timeout():\nassert client._dimension == 768\nE\nAssertionError: assert None == 768\ntests/unit/test_embedding_client.py:4l: AssertionError\nError:Process completed with exit code 1.\ngithub.com/recall/desktop-memory/actions/runs/1284",
+        "used_text": "GitHub Actions recall / desktop-memory\nbuild #1284\nWorkflowruns\nx Job failed - integration\nlint\nUnit tests failed in tests/unit/test_embedding_client.py\n√ unit tests\nx integration\nintegration ·logs\nO e2e (skipped)\nRun pytest -q -m unit\nFAILURES\ntest_retry_on_timeout\nasync def test_retry_on_timeout():\nassert client._dimension == 768\nE\nAssertionError: assert None == 768\ntests/unit/test_embedding_client.py:4l: AssertionError\nError:Process completed with exit code 1.\ngithub.com/recall/desktop-memory/actions/runs/1284",
+        "chars": 518,
+        "duration_ms": 1322.7729,
+        "wall_ms": 1327.7214,
+        "fallback": false,
+        "fallback_reason": null,
+        "error": null
+      },
+      "embeddings_docs": {
+        "engine": "rapidocr-1.4.4",
+        "ok": true,
+        "raw_text": "https://docs.example.local/api/embeddings\nOverview\nEmbeddings APl Reference\nAuthentication\nCreate a joint embedding for text,images,orimage + OcR input.\nEmbeddings API\nImages\nPOST\n/v1/embeddings\nErrors\nRequestbody (JsoN)\nRate limits\n\"model\":\"Qwen/Qwen3-VL-Embedding-2B\"\n\"messages\": [{\"role\": \"user\", \"content\": [\n{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/jpeg;base64,...\"}},\n{\"type\": \"text\", \"text\": \"jenkins GPU error OxlF\"}\n1}],\n\"encoding_format\": \"float\"\nResponse\nTheresponse contains data[o].embedding:one L2-normalized floatvector\nwith 768 dimensions.Text queries and screenshots share the same vector\nImages are downscaled before upload; OcR text is optional but improvesrecall.\nNote\nOnly a downscaled JPEG + OCR text leave the machine.",
+        "used_text": "https://docs.example.local/api/embeddings\nOverview\nEmbeddings APl Reference\nAuthentication\nCreate a joint embedding for text,images,orimage + OcR input.\nEmbeddings API\nImages\nPOST\n/v1/embeddings\nErrors\nRequestbody (JsoN)\nRate limits\n\"model\":\"Qwen/Qwen3-VL-Embedding-2B\"\n\"messages\": [{\"role\": \"user\", \"content\": [\n{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/jpeg;base64,...\"}},\n{\"type\": \"text\", \"text\": \"jenkins GPU error OxlF\"}\n1}],\n\"encoding_format\": \"float\"\nResponse\nTheresponse contains data[o].embedding:one L2-normalized floatvector\nwith 768 dimensions.Text queries and screenshots share the same vector\nImages are downscaled before upload; OcR text is optional but improvesrecall.\nNote\nOnly a downscaled JPEG + OCR text leave the machine.",
+        "chars": 755,
+        "duration_ms": 1627.0309,
+        "wall_ms": 1629.1908,
+        "fallback": false,
+        "fallback_reason": null,
+        "error": null
+      },
+      "transformer_pdf": {
+        "engine": "rapidocr-1.4.4",
+        "ok": true,
+        "raw_text": "Attention Is All You Need\nArchitecture notes —encoder, decoder and multi-head attention\nAbstract\nThe dominant sequence transduction models are based on complexrecurrent or\nconvolutional neural networks.We propose a new simple network architecture,\nthe Transformer, based solely on attention mechanisms, dispensing with recurrence.\ngenerates an output sequence one element at a time, attending to the encoder.\n3.2.1ScaledDot-ProductAttention\nWe call our particular attention Scaled Dot-Product Attention. The input\nconsists of queries Q,keys K and values V. We compute the matrix of outputs\nas softmax(Q K^T / sqrt(d_k)) V. The dot products grow large in magnitude,\npushing the softmaxinto regions with extremely small gradients, so we scale.\nMulti-head attention allows themodel tojointly attend toinformationfrom\ndifferent representation subspaces at different positions.\nFigure1:Encoder/Decoderstack\nMulti-HeadAttention\nh = 12 heads, d_k = d_v = d_model / h = 64\nEncoder\nDecoder\nPositional encoding: sinusoidal,max length 512\nFeed-forward: ReLU, inner dimension 2048\nVaswani et al. — synthetic fixture generated for the Recall benchmark",
+        "used_text": "Attention Is All You Need\nArchitecture notes —encoder, decoder and multi-head attention\nAbstract\nThe dominant sequence transduction models are based on complexrecurrent or\nconvolutional neural networks.We propose a new simple network architecture,\nthe Transformer, based solely on attention mechanisms, dispensing with recurrence.\ngenerates an output sequence one element at a time, attending to the encoder.\n3.2.1ScaledDot-ProductAttention\nWe call our particular attention Scaled Dot-Product Attention. The input\nconsists of queries Q,keys K and values V. We compute the matrix of outputs\nas softmax(Q K^T / sqrt(d_k)) V. The dot products grow large in magnitude,\npushing the softmaxinto regions with extremely small gradients, so we scale.\nMulti-head attention allows themodel tojointly attend toinformationfrom\ndifferent representation subspaces at different positions.\nFigure1:Encoder/Decoderstack\nMulti-HeadAttention\nh = 12 heads, d_k = d_v = d_model / h = 64\nEncoder\nDecoder\nPositional encoding: sinusoidal,max length 512\nFeed-forward: ReLU, inner dimension 2048\nVaswani et al. — synthetic fixture generated for the Recall benchmark",
+        "chars": 1138,
+        "duration_ms": 1813.6172,
+        "wall_ms": 1815.257,
+        "fallback": false,
+        "fallback_reason": null,
+        "error": null
+      },
+      "architecture_diagram": {
+        "engine": "rapidocr-1.4.4",
+        "ok": true,
+        "raw_text": "Recall一系统架构图/ SystemArchitecture\nScreen Capture\nPrivacy Filter\nLocal OCR (RapidOCR)\nSQLite task queue\nEverything stays local except the downscaled JPEG + OCR text.\nvLLM/v1/embeddings\nEmbedding Client\nLanceDBvectors\njoint image + OCR\nQwen3-VL-Embedding-2B\ncosine,onetable/model\nSemantic Retrieval\nSQLitemetadata\nquery → top-k\ntimeline+ filters\nSynthetic architecture fixture—noreal user data or credentials.",
+        "used_text": "Recall一系统架构图/ SystemArchitecture\nScreen Capture\nPrivacy Filter\nLocal OCR (RapidOCR)\nSQLite task queue\nEverything stays local except the downscaled JPEG + OCR text.\nvLLM/v1/embeddings\nEmbedding Client\nLanceDBvectors\njoint image + OCR\nQwen3-VL-Embedding-2B\ncosine,onetable/model\nSemantic Retrieval\nSQLitemetadata\nquery → top-k\ntimeline+ filters\nSynthetic architecture fixture—noreal user data or credentials.",
+        "chars": 406,
+        "duration_ms": 1190.3744,
+        "wall_ms": 1202.288,
+        "fallback": false,
+        "fallback_reason": null,
+        "error": null
+      },
+      "file_manager": {
+        "engine": "rapidocr-1.4.4",
+        "ok": true,
+        "raw_text": "Files\nPictures / screenshots\nHome\nscreenshots\nRecent\n8 items·42.6 MB·sorted by name\nPictures\nName\nSize\nModified\nDocuments\nPNG\n2026-11-26_jenkins-gpu-error.png\n1.8 MB\nToday 08:14\nDownloads\nPDF\nattention-is-all-you-need.pdf\n4.2 MB\nYesterday 19:02\nTrash\nPNG\narchitecture-diagram.png\n680 KB\nYesterday 16:40\nPNG\ngithub-actions-failure.png\n1.1 MB\nYesterday 14:05\nMD\nvector-search-notes.md\n12 KB\nMon 09:31\nWEE\nrecall-demo.webp\n2.4 MB\nSun 21:18\nZIP\nscreenshots-backup.zip\n28 MB\nSat 11:44\nPNG\ngpu-dashboard.png\n940 KB\nFri 17:22\n8 files selected·42.6 MB",
+        "used_text": "Files\nPictures / screenshots\nHome\nscreenshots\nRecent\n8 items·42.6 MB·sorted by name\nPictures\nName\nSize\nModified\nDocuments\nPNG\n2026-11-26_jenkins-gpu-error.png\n1.8 MB\nToday 08:14\nDownloads\nPDF\nattention-is-all-you-need.pdf\n4.2 MB\nYesterday 19:02\nTrash\nPNG\narchitecture-diagram.png\n680 KB\nYesterday 16:40\nPNG\ngithub-actions-failure.png\n1.1 MB\nYesterday 14:05\nMD\nvector-search-notes.md\n12 KB\nMon 09:31\nWEE\nrecall-demo.webp\n2.4 MB\nSun 21:18\nZIP\nscreenshots-backup.zip\n28 MB\nSat 11:44\nPNG\ngpu-dashboard.png\n940 KB\nFri 17:22\n8 files selected·42.6 MB",
+        "chars": 543,
+        "duration_ms": 1344.3218,
+        "wall_ms": 1353.8562,
+        "fallback": false,
+        "fallback_reason": null,
+        "error": null
+      },
+      "gpu_dashboard": {
+        "engine": "rapidocr-1.4.4",
+        "ok": true,
+        "raw_text": "AMD GPU Monitor - gfx1151\nlive·\nGPU Utilization\nVRAM\nSocket Power\nTemperature\n87 %\n42.3 / 64.0 GB\n118 W\n71C\nGPUutilization-last 60 s\nProcessesusing VRAM\nvllm\n38.2GB\nPID 4121\nrecall-daemon\n1.4 GB\nPID4988\nXwayland\n620 MB\nPID 2101\ngnome-shell\n410 MB\nPID 1904\nROCm 7.0· kemel 6.16· amdgpu · power profile: performance\nSynthetic GPU dashboard fixture for the Recall retrieval benchmark.\nNo secrets,noreal telemetry-rendered withPillow.",
+        "used_text": "AMD GPU Monitor - gfx1151\nlive·\nGPU Utilization\nVRAM\nSocket Power\nTemperature\n87 %\n42.3 / 64.0 GB\n118 W\n71C\nGPUutilization-last 60 s\nProcessesusing VRAM\nvllm\n38.2GB\nPID 4121\nrecall-daemon\n1.4 GB\nPID4988\nXwayland\n620 MB\nPID 2101\ngnome-shell\n410 MB\nPID 1904\nROCm 7.0· kemel 6.16· amdgpu · power profile: performance\nSynthetic GPU dashboard fixture for the Recall retrieval benchmark.\nNo secrets,noreal telemetry-rendered withPillow.",
+        "chars": 430,
+        "duration_ms": 1205.8053,
+        "wall_ms": 1215.5012,
+        "fallback": false,
+        "fallback_reason": null,
+        "error": null
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "key": "jenkins_gpu_error",
+      "filename": "2026-11-26_jenkins-gpu-error.png",
+      "caption": "Terminal showing a failed Jenkins build with GPU initialization error code 0x1F and the HIP error: no ROCm-capable device found.",
+      "description": "dark terminal, systemctl status jenkins, GPU 0x1F and HIP/ROCm failure",
+      "sha256": "9569b50d95ae83cd1104bdffd00b618d3749f3c72331e27387f275eb35fa98cf",
+      "png_bytes": 76805,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "key": "python_source",
+      "filename": "attention.py.png",
+      "caption": "Python source code implementing scaled dot product attention with softmax and a MultiHeadAttention module.",
+      "description": "dark code editor, attention.py, PyTorch scaled dot product attention",
+      "sha256": "5c322c6c8edd242883352339fee968f5270ded50243880ec26dbd13233688444",
+      "png_bytes": 83446,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "key": "github_actions",
+      "filename": "github-actions-failure.png",
+      "caption": "GitHub Actions page showing a failed integration job and pytest assertion error logs with exit code 1.",
+      "description": "GitHub Actions UI, red failed job, pytest unit test logs",
+      "sha256": "a4100bec836787c54c2250c0f1b2854f4eca17892a15f191e29dbe13645d5149",
+      "png_bytes": 54316,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "key": "embeddings_docs",
+      "filename": "embeddings-api-docs.png",
+      "caption": "Browser documentation page for the OpenAI-compatible embeddings API, showing POST /v1/embeddings, a joint image plus OCR request and a 768-dimension response.",
+      "description": "browser docs, /v1/embeddings request/response, image and OCR input",
+      "sha256": "1189332b6f8a50881e7186261e6cdbf44b7ea3c4d3ec02d10f7ef2946b4378ad",
+      "png_bytes": 80602,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "key": "transformer_pdf",
+      "filename": "attention-is-all-you-need.pdf.png",
+      "caption": "PDF-like paper page titled Attention Is All You Need with abstract, scaled dot-product attention section and an encoder/decoder figure.",
+      "description": "paper layout, Transformer, encoder decoder, multi-head attention",
+      "sha256": "f731621bf1f5f41ed51c63ed5a65c552c3b93c0aeff0a23b1568d6c2ba969ddd",
+      "png_bytes": 86287,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "key": "architecture_diagram",
+      "filename": "architecture-diagram.png",
+      "caption": "System architecture diagram of Recall: screen capture, privacy filter, local OCR, SQLite task queue, embedding client, vLLM server, LanceDB vectors and retrieval.",
+      "description": "box-and-arrow diagram, capture OCR embedding LanceDB semantic retrieval",
+      "sha256": "b983e999eabcac15263460d4b91c2f575b1836e621e154a39680a223fb0ce02c",
+      "png_bytes": 56526,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "key": "file_manager",
+      "filename": "screenshots-folder-files.png",
+      "caption": "File manager listing the Pictures/screenshots folder with Jenkins, GitHub Actions, GPU dashboard and architecture screenshot files plus a PDF and a zip archive.",
+      "description": "GNOME Files style list, screenshot filenames, sizes and modified dates",
+      "sha256": "b74fec8d02e540663daf59a3f6f65ee09cb186fff99db55331b3bae9053bcaaa",
+      "png_bytes": 67483,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "key": "gpu_dashboard",
+      "filename": "gpu-dashboard.png",
+      "caption": "AMD GPU monitoring dashboard showing 87 percent GPU utilization, 42.3 of 64 GB VRAM, 118 W socket power, 71 C temperature and vLLM using 38.2 GB.",
+      "description": "dark GPU monitoring dashboard, utilization, VRAM, power, temperature",
+      "sha256": "413e5e80304235e24c17f7fb158d3e697dd8679f109eb5f2d75cbf06feb4d156",
+      "png_bytes": 63708,
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "queries": [
+    {
+      "query": "Jenkins 构建失败，GPU 初始化错误码 0x1F",
+      "relevant": [
+        "jenkins_gpu_error"
+      ]
+    },
+    {
+      "query": "HIP error: no ROCm-capable device found",
+      "relevant": [
+        "jenkins_gpu_error"
+      ]
+    },
+    {
+      "query": "Python source code implementing scaled dot product attention with softmax",
+      "relevant": [
+        "python_source"
+      ]
+    },
+    {
+      "query": "GitHub Actions CI job failed pytest unit test logs exit code 1",
+      "relevant": [
+        "github_actions"
+      ]
+    },
+    {
+      "query": "Embeddings API documentation POST /v1/embeddings request response 768 dimensions",
+      "relevant": [
+        "embeddings_docs"
+      ]
+    },
+    {
+      "query": "Transformer paper about encoder decoder and multi-head attention",
+      "relevant": [
+        "transformer_pdf"
+      ]
+    },
+    {
+      "query": "系统架构图：屏幕捕获、OCR、向量数据库与语义检索",
+      "relevant": [
+        "architecture_diagram"
+      ]
+    },
+    {
+      "query": "file manager screenshot folder listing Jenkins and GitHub Actions PNG files",
+      "relevant": [
+        "file_manager"
+      ]
+    },
+    {
+      "query": "AMD GPU utilization VRAM usage socket power and temperature dashboard",
+      "relevant": [
+        "gpu_dashboard"
+      ]
+    },
+    {
+      "query": "where are my captured screenshots filtered, OCRed and stored as vectors?",
+      "relevant": [
+        "architecture_diagram"
+      ]
+    }
+  ],
+  "query_embeddings": [
+    {
+      "query": "Jenkins 构建失败，GPU 初始化错误码 0x1F",
+      "ok": true,
+      "latency_ms": 146.4305,
+      "dimension": 4096,
+      "error": null
+    },
+    {
+      "query": "HIP error: no ROCm-capable device found",
+      "ok": true,
+      "latency_ms": 85.6345,
+      "dimension": 4096,
+      "error": null
+    },
+    {
+      "query": "Python source code implementing scaled dot product attention with softmax",
+      "ok": true,
+      "latency_ms": 83.8825,
+      "dimension": 4096,
+      "error": null
+    },
+    {
+      "query": "GitHub Actions CI job failed pytest unit test logs exit code 1",
+      "ok": true,
+      "latency_ms": 82.4217,
+      "dimension": 4096,
+      "error": null
+    },
+    {
+      "query": "Embeddings API documentation POST /v1/embeddings request response 768 dimensions",
+      "ok": true,
+      "latency_ms": 97.192,
+      "dimension": 4096,
+      "error": null
+    },
+    {
+      "query": "Transformer paper about encoder decoder and multi-head attention",
+      "ok": true,
+      "latency_ms": 82.7076,
+      "dimension": 4096,
+      "error": null
+    },
+    {
+      "query": "系统架构图：屏幕捕获、OCR、向量数据库与语义检索",
+      "ok": true,
+      "latency_ms": 98.8237,
+      "dimension": 4096,
+      "error": null
+    },
+    {
+      "query": "file manager screenshot folder listing Jenkins and GitHub Actions PNG files",
+      "ok": true,
+      "latency_ms": 82.9707,
+      "dimension": 4096,
+      "error": null
+    },
+    {
+      "query": "AMD GPU utilization VRAM usage socket power and temperature dashboard",
+      "ok": true,
+      "latency_ms": 82.1005,
+      "dimension": 4096,
+      "error": null
+    },
+    {
+      "query": "where are my captured screenshots filtered, OCRed and stored as vectors?",
+      "ok": true,
+      "latency_ms": 82.4959,
+      "dimension": 4096,
+      "error": null
+    }
+  ],
+  "passes": {
+    "image_only": {
+      "status": "OK",
+      "metrics": {
+        "recall_at_1": 0.8,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 0.875,
+        "queries": 10,
+        "per_query": [
+          {
+            "query": "Jenkins 构建失败，GPU 初始化错误码 0x1F",
+            "relevant": [
+              "jenkins_gpu_error"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.439673
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.379017
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.361149
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.304153
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.292435
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.268669
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.247899
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.246409
+              }
+            ]
+          },
+          {
+            "query": "HIP error: no ROCm-capable device found",
+            "relevant": [
+              "jenkins_gpu_error"
+            ],
+            "rank": 2,
+            "reciprocal_rank": 0.5,
+            "top": [
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.373158
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.359377
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.312244
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.276597
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.263557
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.258525
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.254714
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.237656
+              }
+            ]
+          },
+          {
+            "query": "Python source code implementing scaled dot product attention with softmax",
+            "relevant": [
+              "python_source"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "python_source",
+                "similarity": 0.234016
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.133353
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.112936
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.042593
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.039603
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.021005
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.012335
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.003161
+              }
+            ]
+          },
+          {
+            "query": "GitHub Actions CI job failed pytest unit test logs exit code 1",
+            "relevant": [
+              "github_actions"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "github_actions",
+                "similarity": 0.309146
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.185983
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.158854
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.149792
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.08091
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.078152
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.058537
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.046635
+              }
+            ]
+          },
+          {
+            "query": "Embeddings API documentation POST /v1/embeddings request response 768 dimensions",
+            "relevant": [
+              "embeddings_docs"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.327863
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.233751
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.203463
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.201909
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.174547
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.173689
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.169741
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.153058
+              }
+            ]
+          },
+          {
+            "query": "Transformer paper about encoder decoder and multi-head attention",
+            "relevant": [
+              "transformer_pdf"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.339405
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.338121
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.229858
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.218699
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.2099
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.20432
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.19053
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.165344
+              }
+            ]
+          },
+          {
+            "query": "系统架构图：屏幕捕获、OCR、向量数据库与语义检索",
+            "relevant": [
+              "architecture_diagram"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.344069
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.291662
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.27732
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.275088
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.253816
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.245525
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.238767
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.235862
+              }
+            ]
+          },
+          {
+            "query": "file manager screenshot folder listing Jenkins and GitHub Actions PNG files",
+            "relevant": [
+              "file_manager"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "file_manager",
+                "similarity": 0.275837
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.256853
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.24316
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.172716
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.168945
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.158974
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.148521
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.09852
+              }
+            ]
+          },
+          {
+            "query": "AMD GPU utilization VRAM usage socket power and temperature dashboard",
+            "relevant": [
+              "gpu_dashboard"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.473919
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.326261
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.30531
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.294861
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.290243
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.285751
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.275648
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.275288
+              }
+            ]
+          },
+          {
+            "query": "where are my captured screenshots filtered, OCRed and stored as vectors?",
+            "relevant": [
+              "architecture_diagram"
+            ],
+            "rank": 4,
+            "reciprocal_rank": 0.25,
+            "top": [
+              {
+                "fixture": "file_manager",
+                "similarity": 0.225653
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.175087
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.171995
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.161898
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.138476
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.127387
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.116953
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.105911
+              }
+            ]
+          }
+        ]
+      },
+      "documents": [
+        {
+          "fixture": "jenkins_gpu_error",
+          "ok": true,
+          "latency_ms": 895.4635,
+          "dimension": 4096,
+          "ocr_chars": 0,
+          "error": null
+        },
+        {
+          "fixture": "python_source",
+          "ok": true,
+          "latency_ms": 892.2038,
+          "dimension": 4096,
+          "ocr_chars": 0,
+          "error": null
+        },
+        {
+          "fixture": "github_actions",
+          "ok": true,
+          "latency_ms": 900.4085,
+          "dimension": 4096,
+          "ocr_chars": 0,
+          "error": null
+        },
+        {
+          "fixture": "embeddings_docs",
+          "ok": true,
+          "latency_ms": 891.8089,
+          "dimension": 4096,
+          "ocr_chars": 0,
+          "error": null
+        },
+        {
+          "fixture": "transformer_pdf",
+          "ok": true,
+          "latency_ms": 887.2504,
+          "dimension": 4096,
+          "ocr_chars": 0,
+          "error": null
+        },
+        {
+          "fixture": "architecture_diagram",
+          "ok": true,
+          "latency_ms": 889.97,
+          "dimension": 4096,
+          "ocr_chars": 0,
+          "error": null
+        },
+        {
+          "fixture": "file_manager",
+          "ok": true,
+          "latency_ms": 888.2856,
+          "dimension": 4096,
+          "ocr_chars": 0,
+          "error": null
+        },
+        {
+          "fixture": "gpu_dashboard",
+          "ok": true,
+          "latency_ms": 894.8828,
+          "dimension": 4096,
+          "ocr_chars": 0,
+          "error": null
+        }
+      ],
+      "embedding_seconds": 7.140274,
+      "mean_document_latency_ms": 892.5342
+    },
+    "image_plus_ocr": {
+      "status": "OK",
+      "metrics": {
+        "recall_at_1": 0.9,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 0.933333,
+        "queries": 10,
+        "per_query": [
+          {
+            "query": "Jenkins 构建失败，GPU 初始化错误码 0x1F",
+            "relevant": [
+              "jenkins_gpu_error"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.507259
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.386355
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.344376
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.292789
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.221345
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.185223
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.162423
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.16231
+              }
+            ]
+          },
+          {
+            "query": "HIP error: no ROCm-capable device found",
+            "relevant": [
+              "jenkins_gpu_error"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.426862
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.410101
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.267002
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.250448
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.207064
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.189635
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.187365
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.161291
+              }
+            ]
+          },
+          {
+            "query": "Python source code implementing scaled dot product attention with softmax",
+            "relevant": [
+              "python_source"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "python_source",
+                "similarity": 0.26462
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.255621
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.135339
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.100784
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.090858
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.090825
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.025385
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": -0.017356
+              }
+            ]
+          },
+          {
+            "query": "GitHub Actions CI job failed pytest unit test logs exit code 1",
+            "relevant": [
+              "github_actions"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "github_actions",
+                "similarity": 0.410725
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.204351
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.169022
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.134327
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.11303
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.095248
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.078477
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.055374
+              }
+            ]
+          },
+          {
+            "query": "Embeddings API documentation POST /v1/embeddings request response 768 dimensions",
+            "relevant": [
+              "embeddings_docs"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.379014
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.23914
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.238764
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.21959
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.210267
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.201602
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.152843
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.111518
+              }
+            ]
+          },
+          {
+            "query": "Transformer paper about encoder decoder and multi-head attention",
+            "relevant": [
+              "transformer_pdf"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.335785
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.276789
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.195837
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.19572
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.185341
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.158502
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.150914
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.124531
+              }
+            ]
+          },
+          {
+            "query": "系统架构图：屏幕捕获、OCR、向量数据库与语义检索",
+            "relevant": [
+              "architecture_diagram"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.406477
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.284499
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.262794
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.260204
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.201904
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.197309
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.191564
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.180005
+              }
+            ]
+          },
+          {
+            "query": "file manager screenshot folder listing Jenkins and GitHub Actions PNG files",
+            "relevant": [
+              "file_manager"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "file_manager",
+                "similarity": 0.248778
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.238415
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.204058
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.199636
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.163181
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.123473
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.08344
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.071417
+              }
+            ]
+          },
+          {
+            "query": "AMD GPU utilization VRAM usage socket power and temperature dashboard",
+            "relevant": [
+              "gpu_dashboard"
+            ],
+            "rank": 1,
+            "reciprocal_rank": 1.0,
+            "top": [
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.442203
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.319884
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.305723
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.22921
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.204103
+              },
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.189507
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.181186
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.138842
+              }
+            ]
+          },
+          {
+            "query": "where are my captured screenshots filtered, OCRed and stored as vectors?",
+            "relevant": [
+              "architecture_diagram"
+            ],
+            "rank": 3,
+            "reciprocal_rank": 0.333333,
+            "top": [
+              {
+                "fixture": "embeddings_docs",
+                "similarity": 0.242927
+              },
+              {
+                "fixture": "gpu_dashboard",
+                "similarity": 0.207499
+              },
+              {
+                "fixture": "architecture_diagram",
+                "similarity": 0.199691
+              },
+              {
+                "fixture": "file_manager",
+                "similarity": 0.195201
+              },
+              {
+                "fixture": "python_source",
+                "similarity": 0.141394
+              },
+              {
+                "fixture": "github_actions",
+                "similarity": 0.118448
+              },
+              {
+                "fixture": "transformer_pdf",
+                "similarity": 0.116023
+              },
+              {
+                "fixture": "jenkins_gpu_error",
+                "similarity": 0.082035
+              }
+            ]
+          }
+        ]
+      },
+      "documents": [
+        {
+          "fixture": "jenkins_gpu_error",
+          "ok": true,
+          "latency_ms": 227.0114,
+          "dimension": 4096,
+          "ocr_chars": 705,
+          "error": null
+        },
+        {
+          "fixture": "python_source",
+          "ok": true,
+          "latency_ms": 261.7056,
+          "dimension": 4096,
+          "ocr_chars": 867,
+          "error": null
+        },
+        {
+          "fixture": "github_actions",
+          "ok": true,
+          "latency_ms": 196.2822,
+          "dimension": 4096,
+          "ocr_chars": 518,
+          "error": null
+        },
+        {
+          "fixture": "embeddings_docs",
+          "ok": true,
+          "latency_ms": 226.3181,
+          "dimension": 4096,
+          "ocr_chars": 755,
+          "error": null
+        },
+        {
+          "fixture": "transformer_pdf",
+          "ok": true,
+          "latency_ms": 262.5051,
+          "dimension": 4096,
+          "ocr_chars": 1138,
+          "error": null
+        },
+        {
+          "fixture": "architecture_diagram",
+          "ok": true,
+          "latency_ms": 178.7317,
+          "dimension": 4096,
+          "ocr_chars": 406,
+          "error": null
+        },
+        {
+          "fixture": "file_manager",
+          "ok": true,
+          "latency_ms": 229.3998,
+          "dimension": 4096,
+          "ocr_chars": 543,
+          "error": null
+        },
+        {
+          "fixture": "gpu_dashboard",
+          "ok": true,
+          "latency_ms": 204.4943,
+          "dimension": 4096,
+          "ocr_chars": 430,
+          "error": null
+        }
+      ],
+      "embedding_seconds": 1.786448,
+      "mean_document_latency_ms": 223.306
+    }
+  },
+  "delta": {
+    "recall_at_1": 0.1,
+    "recall_at_5": 0.0,
+    "recall_at_10": 0.0,
+    "mrr": 0.058333,
+    "per_query_rank_changes": [
+      {
+        "query": "Jenkins 构建失败，GPU 初始化错误码 0x1F",
+        "image_only_rank": 1,
+        "image_plus_ocr_rank": 1,
+        "improved": false
+      },
+      {
+        "query": "HIP error: no ROCm-capable device found",
+        "image_only_rank": 2,
+        "image_plus_ocr_rank": 1,
+        "improved": true
+      },
+      {
+        "query": "Python source code implementing scaled dot product attention with softmax",
+        "image_only_rank": 1,
+        "image_plus_ocr_rank": 1,
+        "improved": false
+      },
+      {
+        "query": "GitHub Actions CI job failed pytest unit test logs exit code 1",
+        "image_only_rank": 1,
+        "image_plus_ocr_rank": 1,
+        "improved": false
+      },
+      {
+        "query": "Embeddings API documentation POST /v1/embeddings request response 768 dimensions",
+        "image_only_rank": 1,
+        "image_plus_ocr_rank": 1,
+        "improved": false
+      },
+      {
+        "query": "Transformer paper about encoder decoder and multi-head attention",
+        "image_only_rank": 1,
+        "image_plus_ocr_rank": 1,
+        "improved": false
+      },
+      {
+        "query": "系统架构图：屏幕捕获、OCR、向量数据库与语义检索",
+        "image_only_rank": 1,
+        "image_plus_ocr_rank": 1,
+        "improved": false
+      },
+      {
+        "query": "file manager screenshot folder listing Jenkins and GitHub Actions PNG files",
+        "image_only_rank": 1,
+        "image_plus_ocr_rank": 1,
+        "improved": false
+      },
+      {
+        "query": "AMD GPU utilization VRAM usage socket power and temperature dashboard",
+        "image_only_rank": 1,
+        "image_plus_ocr_rank": 1,
+        "improved": false
+      },
+      {
+        "query": "where are my captured screenshots filtered, OCRed and stored as vectors?",
+        "image_only_rank": 4,
+        "image_plus_ocr_rank": 3,
+        "improved": true
+      }
+    ]
+  },
+  "summary": {
+    "fixture_count": 8,
+    "query_count": 10,
+    "ocr_fallbacks": 0,
+    "status": "OK"
+  },
+  "fixtures_dir": "temporary (removed)",
+  "limitations": [
+    "Fixture images are synthetic; they are semantically meaningful but not a substitute for real desktop screenshots.",
+    "Ground truth is one relevant fixture per query (architecture has two).",
+    "With 8 fixtures, Recall@10 is 1.0 whenever the relevant fixture is ranked, so Recall@1/5 and MRR are the informative metrics.",
+    "OCR fallback uses the known caption and is recorded per fixture; it is never silently substituted."
+  ]
+}

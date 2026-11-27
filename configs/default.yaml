@@ -19,7 +19,7 @@ ocr:
 embedding:
   base_url: http://127.0.0.1:8000/v1
   api_key_env: RECALL_EMBEDDING_API_KEY
-  model: Qwen/Qwen3-VL-Embedding-2B
+  model: Qwen/Qwen3-VL-Embedding-8B
   model_revision: unknown
   timeout_seconds: 60.0
   concurrency: 2

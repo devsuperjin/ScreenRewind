@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import threading
+import time
 from pathlib import Path
 
 from recall.capture.backend import CaptureBackendUnavailable
@@ -98,6 +99,7 @@ class WaylandPortalBackend:
         self._pipewire_fd: int = -1
         self._initialized = False
         self._latest: dict[int, tuple[int, int, bytes, int, str]] = {}
+        self._last_sample_mono: float | None = None
         self._frame_ready: dict[int, threading.Event] = {}
         self._frame_lock = threading.Lock()
 
@@ -202,6 +204,7 @@ class WaylandPortalBackend:
             pixel_format = structure.get_value("format")
         with self._frame_lock:
             self._latest[index] = (width, height, rgb, now_ms(), pixel_format)
+            self._last_sample_mono = time.monotonic()
             event = self._frame_ready.get(index)
             if event is not None:
                 event.set()
@@ -252,6 +255,12 @@ class WaylandPortalBackend:
             )
         return frames
 
+    def sample_age_seconds(self) -> float | None:
+        """Age of the newest PipeWire frame, or None before the first frame."""
+        if self._last_sample_mono is None:
+            return None
+        return time.monotonic() - self._last_sample_mono
+
     def get_active_window(self) -> WindowInfo | None:
         """Wayland exposes no global active window; never fabricate metadata."""
         return None
@@ -280,6 +289,7 @@ class WaylandPortalBackend:
             self._pipewire_fd = -1
         self._latest.clear()
         self._frame_ready.clear()
+        self._last_sample_mono = None
         self._initialized = False
 
 

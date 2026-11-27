@@ -1,0 +1,1811 @@
+{
+  "benchmark": "embedding_latency",
+  "schema_version": 1,
+  "status": "OK",
+  "status_note": "All reported numbers come from real server responses.",
+  "reason": null,
+  "started_at_utc": "2026-11-27T05:35:51.649+00:00",
+  "finished_at_utc": "2026-11-27T05:36:02.562+00:00",
+  "output_path": "benchmarks/results/embedding_real_8b.json",
+  "params": {
+    "concurrency": 2,
+    "requests": 8,
+    "image_requests_per_cell": 4,
+    "resolutions": [
+      "1280x720",
+      "1920x1080",
+      "2560x1440"
+    ],
+    "ocr_lengths": [
+      0,
+      200,
+      2000
+    ],
+    "concurrency_levels": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "workloads": {
+      "text": "EmbeddingClient.embed_text, interactive=True",
+      "images": "EmbeddingClient.embed_snapshot, interactive=False",
+      "sweep": "EmbeddingClient.embed_text, interactive=True"
+    }
+  },
+  "server": {
+    "base_url": "http://127.0.0.1:8000/v1",
+    "configured_model": "Qwen/Qwen3-VL-Embedding-8B",
+    "max_image_pixels": 1048576,
+    "normalize": true,
+    "timeout_seconds": 60.0,
+    "client_concurrency_gate": 8,
+    "configured_concurrency": 2,
+    "model_info": {
+      "object": "list",
+      "data": [
+        {
+          "id": "Qwen/Qwen3-VL-Embedding-8B",
+          "object": "model",
+          "created": 1795757751,
+          "owned_by": "vllm",
+          "root": "/models/qwen3-vl-embedding-8b",
+          "parent": null,
+          "max_model_len": 8192,
+          "permission": [
+            {
+              "id": "modelperm-adb9b6c252f4a334",
+              "object": "model_permission",
+              "created": 1795757751,
+              "allow_create_engine": false,
+              "allow_sampling": true,
+              "allow_logprobs": true,
+              "allow_search_indices": false,
+              "allow_view": true,
+              "allow_fine_tuning": false,
+              "organization": "*",
+              "group": null,
+              "is_blocking": false
+            }
+          ]
+        }
+      ]
+    },
+    "dimension": 4096,
+    "fingerprint": {
+      "model_id": "Qwen/Qwen3-VL-Embedding-8B",
+      "model_revision": "modelscope-f8656aa4a0a66656",
+      "dimension": 4096,
+      "normalization": "l2",
+      "query_template_version": "qwen3-vl-embedding-query-v1",
+      "document_template_version": "qwen3-vl-embedding-document-v1",
+      "preprocessing_version": "webp-jpeg-maxpixels-v1"
+    }
+  },
+  "health_check": {
+    "checked": true,
+    "ok": true,
+    "error": null,
+    "duration_ms": 18.392
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "hostname": "SUT-002",
+    "cwd": "/home/amd/ScreenRewind",
+    "numpy": "2.5.5",
+    "pyarrow": "21.0.0",
+    "pillow": "11.3.0",
+    "lancedb": "0.29.2"
+  },
+  "gpu": {
+    "available": true,
+    "source": "amd-smi metric --json (best effort)",
+    "sample_count": 6,
+    "samples": [
+      {
+        "available": true,
+        "source": "amd-smi metric --json",
+        "captured_at_utc": "2026-11-27T05:35:51.721+00:00",
+        "gpu_index": 0,
+        "utilization_percent": null,
+        "vram_used_mb": 1800.0,
+        "vram_total_mb": 2048.0,
+        "power_w": null,
+        "temperature_c": 59.0,
+        "error": null
+      },
+      {
+        "available": true,
+        "source": "amd-smi metric --json",
+        "captured_at_utc": "2026-11-27T05:35:53.816+00:00",
+        "gpu_index": 0,
+        "utilization_percent": null,
+        "vram_used_mb": 1788.0,
+        "vram_total_mb": 2048.0,
+        "power_w": null,
+        "temperature_c": 63.0,
+        "error": null
+      },
+      {
+        "available": true,
+        "source": "amd-smi metric --json",
+        "captured_at_utc": "2026-11-27T05:35:55.891+00:00",
+        "gpu_index": 0,
+        "utilization_percent": null,
+        "vram_used_mb": 1794.0,
+        "vram_total_mb": 2048.0,
+        "power_w": null,
+        "temperature_c": 62.0,
+        "error": null
+      },
+      {
+        "available": true,
+        "source": "amd-smi metric --json",
+        "captured_at_utc": "2026-11-27T05:35:58.008+00:00",
+        "gpu_index": 0,
+        "utilization_percent": null,
+        "vram_used_mb": 1793.0,
+        "vram_total_mb": 2048.0,
+        "power_w": null,
+        "temperature_c": 67.0,
+        "error": null
+      },
+      {
+        "available": true,
+        "source": "amd-smi metric --json",
+        "captured_at_utc": "2026-11-27T05:36:00.184+00:00",
+        "gpu_index": 0,
+        "utilization_percent": null,
+        "vram_used_mb": 1785.0,
+        "vram_total_mb": 2048.0,
+        "power_w": null,
+        "temperature_c": 57.0,
+        "error": null
+      },
+      {
+        "available": true,
+        "source": "amd-smi metric --json",
+        "captured_at_utc": "2026-11-27T05:36:02.288+00:00",
+        "gpu_index": 0,
+        "utilization_percent": null,
+        "vram_used_mb": 1794.0,
+        "vram_total_mb": 2048.0,
+        "power_w": null,
+        "temperature_c": 65.0,
+        "error": null
+      }
+    ],
+    "note": "Fields are null when amd-smi reports N/A; this APU often exposes VRAM but not utilization/power."
+  },
+  "cold_vs_warm": {
+    "cold_request": {
+      "ok": true,
+      "latency_ms": 91.8242,
+      "dimension": 4096,
+      "error_type": null,
+      "error": null,
+      "kind": "cold_start",
+      "text_chars": 55,
+      "request_bytes": 132
+    },
+    "warmup_request": {
+      "ok": true,
+      "latency_ms": 80.191,
+      "dimension": 4096,
+      "error_type": null,
+      "error": null,
+      "kind": "warmup",
+      "text_chars": 32,
+      "request_bytes": 107
+    },
+    "warm_text_latency": {
+      "count": 8,
+      "min_ms": 83.0574,
+      "mean_ms": 139.1598,
+      "p50_ms": 145.3075,
+      "p95_ms": 153.7682,
+      "p99_ms": 156.4322,
+      "max_ms": 157.0982,
+      "method": "linear interpolation over sorted raw samples"
+    },
+    "cold_over_warm_p50_ratio": 0.6319,
+    "note": "cold is the first /v1/embeddings request after client construction (health check excluded); warm samples are the text baseline run."
+  },
+  "summary": {
+    "workloads": 14,
+    "samples": 76,
+    "ok": 76,
+    "errors": 0,
+    "error_rate": 0.0,
+    "note": "Requests/s and images/s are wall-clock rates per workload."
+  },
+  "workloads": [
+    {
+      "workload": "text_conc_2",
+      "requested_concurrency": 2,
+      "samples": 8,
+      "ok": 8,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.593007,
+      "latency": {
+        "count": 8,
+        "min_ms": 83.0574,
+        "mean_ms": 139.1598,
+        "p50_ms": 145.3075,
+        "p95_ms": 153.7682,
+        "p99_ms": 156.4322,
+        "max_ms": 157.0982,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 13.491,
+      "successful_requests_per_second": 13.491,
+      "images_per_second": null,
+      "payload_bytes": {
+        "count": 8,
+        "min": 111,
+        "mean": 119.8,
+        "max": 128
+      },
+      "error_types": {}
+    },
+    {
+      "workload": "image_1280x720_ocr0",
+      "requested_concurrency": 1,
+      "samples": 4,
+      "ok": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 1.06202,
+      "latency": {
+        "count": 4,
+        "min_ms": 98.8169,
+        "mean_ms": 264.6693,
+        "p50_ms": 102.1763,
+        "p95_ms": 657.9167,
+        "p99_ms": 735.9895,
+        "max_ms": 755.5077,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 3.766,
+      "successful_requests_per_second": 3.766,
+      "images_per_second": 3.766,
+      "payload_bytes": {
+        "count": 4,
+        "min": 116324,
+        "mean": 116324.0,
+        "max": 116324
+      },
+      "error_types": {},
+      "prepared_image": {
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "jpeg_bytes": 87112,
+        "png_bytes": 69313,
+        "max_image_pixels": 1048576,
+        "note": "EmbeddingClient.prepare_image downscales to max_image_pixels before sending, so larger resolutions may share a payload size."
+      }
+    },
+    {
+      "workload": "image_1280x720_ocr200",
+      "requested_concurrency": 1,
+      "samples": 4,
+      "ok": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.438962,
+      "latency": {
+        "count": 4,
+        "min_ms": 99.7131,
+        "mean_ms": 108.9398,
+        "p50_ms": 100.5207,
+        "p95_ms": 129.8564,
+        "p99_ms": 133.975,
+        "max_ms": 135.0047,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 9.112,
+      "successful_requests_per_second": 9.112,
+      "images_per_second": 9.112,
+      "payload_bytes": {
+        "count": 4,
+        "min": 116550,
+        "mean": 116550.0,
+        "max": 116550
+      },
+      "error_types": {},
+      "prepared_image": {
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "jpeg_bytes": 87112,
+        "png_bytes": 69313,
+        "max_image_pixels": 1048576,
+        "note": "EmbeddingClient.prepare_image downscales to max_image_pixels before sending, so larger resolutions may share a payload size."
+      }
+    },
+    {
+      "workload": "image_1280x720_ocr2000",
+      "requested_concurrency": 1,
+      "samples": 4,
+      "ok": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.639244,
+      "latency": {
+        "count": 4,
+        "min_ms": 110.6819,
+        "mean_ms": 159.0094,
+        "p50_ms": 111.2465,
+        "p95_ms": 274.1386,
+        "p99_ms": 297.1178,
+        "max_ms": 302.8626,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 6.257,
+      "successful_requests_per_second": 6.257,
+      "images_per_second": 6.257,
+      "payload_bytes": {
+        "count": 4,
+        "min": 118350,
+        "mean": 118350.0,
+        "max": 118350
+      },
+      "error_types": {},
+      "prepared_image": {
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "jpeg_bytes": 87112,
+        "png_bytes": 69313,
+        "max_image_pixels": 1048576,
+        "note": "EmbeddingClient.prepare_image downscales to max_image_pixels before sending, so larger resolutions may share a payload size."
+      }
+    },
+    {
+      "workload": "image_1920x1080_ocr0",
+      "requested_concurrency": 1,
+      "samples": 4,
+      "ok": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 1.339642,
+      "latency": {
+        "count": 4,
+        "min_ms": 133.5247,
+        "mean_ms": 333.6544,
+        "p50_ms": 139.3748,
+        "p95_ms": 805.6291,
+        "p99_ms": 899.0004,
+        "max_ms": 922.3432,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 2.986,
+      "successful_requests_per_second": 2.986,
+      "images_per_second": 2.986,
+      "payload_bytes": {
+        "count": 4,
+        "min": 119660,
+        "mean": 119660.0,
+        "max": 119660
+      },
+      "error_types": {},
+      "prepared_image": {
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "jpeg_bytes": 89614,
+        "png_bytes": 112752,
+        "max_image_pixels": 1048576,
+        "note": "EmbeddingClient.prepare_image downscales to max_image_pixels before sending, so larger resolutions may share a payload size."
+      }
+    },
+    {
+      "workload": "image_1920x1080_ocr200",
+      "requested_concurrency": 1,
+      "samples": 4,
+      "ok": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.592035,
+      "latency": {
+        "count": 4,
+        "min_ms": 134.9382,
+        "mean_ms": 147.1433,
+        "p50_ms": 135.3882,
+        "p95_ms": 175.7854,
+        "p99_ms": 181.4439,
+        "max_ms": 182.8585,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 6.756,
+      "successful_requests_per_second": 6.756,
+      "images_per_second": 6.756,
+      "payload_bytes": {
+        "count": 4,
+        "min": 119886,
+        "mean": 119886.0,
+        "max": 119886
+      },
+      "error_types": {},
+      "prepared_image": {
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "jpeg_bytes": 89614,
+        "png_bytes": 112752,
+        "max_image_pixels": 1048576,
+        "note": "EmbeddingClient.prepare_image downscales to max_image_pixels before sending, so larger resolutions may share a payload size."
+      }
+    },
+    {
+      "workload": "image_1920x1080_ocr2000",
+      "requested_concurrency": 1,
+      "samples": 4,
+      "ok": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.780053,
+      "latency": {
+        "count": 4,
+        "min_ms": 139.5942,
+        "mean_ms": 193.7785,
+        "p50_ms": 148.6348,
+        "p95_ms": 310.9894,
+        "p99_ms": 332.798,
+        "max_ms": 338.2501,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 5.128,
+      "successful_requests_per_second": 5.128,
+      "images_per_second": 5.128,
+      "payload_bytes": {
+        "count": 4,
+        "min": 121686,
+        "mean": 121686.0,
+        "max": 121686
+      },
+      "error_types": {},
+      "prepared_image": {
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "jpeg_bytes": 89614,
+        "png_bytes": 112752,
+        "max_image_pixels": 1048576,
+        "note": "EmbeddingClient.prepare_image downscales to max_image_pixels before sending, so larger resolutions may share a payload size."
+      }
+    },
+    {
+      "workload": "image_2560x1440_ocr0",
+      "requested_concurrency": 1,
+      "samples": 4,
+      "ok": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 1.516946,
+      "latency": {
+        "count": 4,
+        "min_ms": 166.857,
+        "mean_ms": 378.0326,
+        "p50_ms": 174.519,
+        "p95_ms": 873.9623,
+        "p99_ms": 971.7808,
+        "max_ms": 996.2354,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 2.637,
+      "successful_requests_per_second": 2.637,
+      "images_per_second": 2.637,
+      "payload_bytes": {
+        "count": 4,
+        "min": 118900,
+        "mean": 118900.0,
+        "max": 118900
+      },
+      "error_types": {},
+      "prepared_image": {
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "jpeg_bytes": 89046,
+        "png_bytes": 156233,
+        "max_image_pixels": 1048576,
+        "note": "EmbeddingClient.prepare_image downscales to max_image_pixels before sending, so larger resolutions may share a payload size."
+      }
+    },
+    {
+      "workload": "image_2560x1440_ocr200",
+      "requested_concurrency": 1,
+      "samples": 4,
+      "ok": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.722403,
+      "latency": {
+        "count": 4,
+        "min_ms": 167.1337,
+        "mean_ms": 179.6225,
+        "p50_ms": 169.0075,
+        "p95_ms": 206.7681,
+        "p99_ms": 212.0267,
+        "max_ms": 213.3413,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 5.537,
+      "successful_requests_per_second": 5.537,
+      "images_per_second": 5.537,
+      "payload_bytes": {
+        "count": 4,
+        "min": 119126,
+        "mean": 119126.0,
+        "max": 119126
+      },
+      "error_types": {},
+      "prepared_image": {
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "jpeg_bytes": 89046,
+        "png_bytes": 156233,
+        "max_image_pixels": 1048576,
+        "note": "EmbeddingClient.prepare_image downscales to max_image_pixels before sending, so larger resolutions may share a payload size."
+      }
+    },
+    {
+      "workload": "image_2560x1440_ocr2000",
+      "requested_concurrency": 1,
+      "samples": 4,
+      "ok": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.873866,
+      "latency": {
+        "count": 4,
+        "min_ms": 169.148,
+        "mean_ms": 217.2509,
+        "p50_ms": 174.7366,
+        "p95_ms": 324.8734,
+        "p99_ms": 345.2807,
+        "max_ms": 350.3825,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 4.577,
+      "successful_requests_per_second": 4.577,
+      "images_per_second": 4.577,
+      "payload_bytes": {
+        "count": 4,
+        "min": 120926,
+        "mean": 120926.0,
+        "max": 120926
+      },
+      "error_types": {},
+      "prepared_image": {
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "jpeg_bytes": 89046,
+        "png_bytes": 156233,
+        "max_image_pixels": 1048576,
+        "note": "EmbeddingClient.prepare_image downscales to max_image_pixels before sending, so larger resolutions may share a payload size."
+      }
+    },
+    {
+      "workload": "sweep_conc_1",
+      "requested_concurrency": 1,
+      "samples": 8,
+      "ok": 8,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.646377,
+      "latency": {
+        "count": 8,
+        "min_ms": 79.0753,
+        "mean_ms": 80.7382,
+        "p50_ms": 80.2309,
+        "p95_ms": 83.6322,
+        "p99_ms": 83.9352,
+        "max_ms": 84.0109,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 12.377,
+      "successful_requests_per_second": 12.377,
+      "images_per_second": null,
+      "payload_bytes": {
+        "count": 8,
+        "min": 111,
+        "mean": 119.8,
+        "max": 128
+      },
+      "error_types": {}
+    },
+    {
+      "workload": "sweep_conc_2",
+      "requested_concurrency": 2,
+      "samples": 8,
+      "ok": 8,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.595439,
+      "latency": {
+        "count": 8,
+        "min_ms": 84.3181,
+        "mean_ms": 139.6689,
+        "p50_ms": 146.1357,
+        "p95_ms": 153.5938,
+        "p99_ms": 156.5608,
+        "max_ms": 157.3026,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 13.435,
+      "successful_requests_per_second": 13.435,
+      "images_per_second": null,
+      "payload_bytes": {
+        "count": 8,
+        "min": 111,
+        "mean": 119.8,
+        "max": 128
+      },
+      "error_types": {}
+    },
+    {
+      "workload": "sweep_conc_4",
+      "requested_concurrency": 4,
+      "samples": 8,
+      "ok": 8,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.354363,
+      "latency": {
+        "count": 8,
+        "min_ms": 83.6319,
+        "mean_ms": 162.3177,
+        "p50_ms": 163.3084,
+        "p95_ms": 195.64,
+        "p99_ms": 196.6482,
+        "max_ms": 196.9002,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 22.576,
+      "successful_requests_per_second": 22.576,
+      "images_per_second": null,
+      "payload_bytes": {
+        "count": 8,
+        "min": 111,
+        "mean": 119.8,
+        "max": 128
+      },
+      "error_types": {}
+    },
+    {
+      "workload": "sweep_conc_8",
+      "requested_concurrency": 8,
+      "samples": 8,
+      "ok": 8,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.241972,
+      "latency": {
+        "count": 8,
+        "min_ms": 107.9916,
+        "mean_ms": 205.4573,
+        "p50_ms": 235.6646,
+        "p95_ms": 240.1495,
+        "p99_ms": 240.6104,
+        "max_ms": 240.7256,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 33.062,
+      "successful_requests_per_second": 33.062,
+      "images_per_second": null,
+      "payload_bytes": {
+        "count": 8,
+        "min": 111,
+        "mean": 119.8,
+        "max": 128
+      },
+      "error_types": {}
+    }
+  ],
+  "concurrency_sweep": [
+    {
+      "workload": "sweep_conc_1",
+      "requested_concurrency": 1,
+      "samples": 8,
+      "ok": 8,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.646377,
+      "latency": {
+        "count": 8,
+        "min_ms": 79.0753,
+        "mean_ms": 80.7382,
+        "p50_ms": 80.2309,
+        "p95_ms": 83.6322,
+        "p99_ms": 83.9352,
+        "max_ms": 84.0109,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 12.377,
+      "successful_requests_per_second": 12.377,
+      "images_per_second": null,
+      "payload_bytes": {
+        "count": 8,
+        "min": 111,
+        "mean": 119.8,
+        "max": 128
+      },
+      "error_types": {}
+    },
+    {
+      "workload": "sweep_conc_2",
+      "requested_concurrency": 2,
+      "samples": 8,
+      "ok": 8,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.595439,
+      "latency": {
+        "count": 8,
+        "min_ms": 84.3181,
+        "mean_ms": 139.6689,
+        "p50_ms": 146.1357,
+        "p95_ms": 153.5938,
+        "p99_ms": 156.5608,
+        "max_ms": 157.3026,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 13.435,
+      "successful_requests_per_second": 13.435,
+      "images_per_second": null,
+      "payload_bytes": {
+        "count": 8,
+        "min": 111,
+        "mean": 119.8,
+        "max": 128
+      },
+      "error_types": {}
+    },
+    {
+      "workload": "sweep_conc_4",
+      "requested_concurrency": 4,
+      "samples": 8,
+      "ok": 8,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.354363,
+      "latency": {
+        "count": 8,
+        "min_ms": 83.6319,
+        "mean_ms": 162.3177,
+        "p50_ms": 163.3084,
+        "p95_ms": 195.64,
+        "p99_ms": 196.6482,
+        "max_ms": 196.9002,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 22.576,
+      "successful_requests_per_second": 22.576,
+      "images_per_second": null,
+      "payload_bytes": {
+        "count": 8,
+        "min": 111,
+        "mean": 119.8,
+        "max": 128
+      },
+      "error_types": {}
+    },
+    {
+      "workload": "sweep_conc_8",
+      "requested_concurrency": 8,
+      "samples": 8,
+      "ok": 8,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.241972,
+      "latency": {
+        "count": 8,
+        "min_ms": 107.9916,
+        "mean_ms": 205.4573,
+        "p50_ms": 235.6646,
+        "p95_ms": 240.1495,
+        "p99_ms": 240.6104,
+        "max_ms": 240.7256,
+        "method": "linear interpolation over sorted raw samples"
+      },
+      "requests_per_second": 33.062,
+      "successful_requests_per_second": 33.062,
+      "images_per_second": null,
+      "payload_bytes": {
+        "count": 8,
+        "min": 111,
+        "mean": 119.8,
+        "max": 128
+      },
+      "error_types": {}
+    }
+  ],
+  "samples": {
+    "text_conc_2": [
+      {
+        "ok": true,
+        "latency_ms": 83.0574,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text",
+        "text_chars": 50,
+        "request_bytes": 125
+      },
+      {
+        "ok": true,
+        "latency_ms": 157.0982,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text",
+        "text_chars": 38,
+        "request_bytes": 113
+      },
+      {
+        "ok": true,
+        "latency_ms": 147.5838,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text",
+        "text_chars": 53,
+        "request_bytes": 128
+      },
+      {
+        "ok": true,
+        "latency_ms": 146.1307,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text",
+        "text_chars": 41,
+        "request_bytes": 116
+      },
+      {
+        "ok": true,
+        "latency_ms": 145.6329,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text",
+        "text_chars": 49,
+        "request_bytes": 124
+      },
+      {
+        "ok": true,
+        "latency_ms": 144.982,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text",
+        "text_chars": 46,
+        "request_bytes": 121
+      },
+      {
+        "ok": true,
+        "latency_ms": 144.8614,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text",
+        "text_chars": 16,
+        "request_bytes": 111
+      },
+      {
+        "ok": true,
+        "latency_ms": 143.9317,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text",
+        "text_chars": 45,
+        "request_bytes": 120
+      }
+    ],
+    "image_1280x720_ocr0": [
+      {
+        "ok": true,
+        "latency_ms": 755.5077,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 0,
+        "request_bytes": 116324
+      },
+      {
+        "ok": true,
+        "latency_ms": 104.9008,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 0,
+        "request_bytes": 116324
+      },
+      {
+        "ok": true,
+        "latency_ms": 99.4518,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 0,
+        "request_bytes": 116324
+      },
+      {
+        "ok": true,
+        "latency_ms": 98.8169,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 0,
+        "request_bytes": 116324
+      }
+    ],
+    "image_1280x720_ocr200": [
+      {
+        "ok": true,
+        "latency_ms": 135.0047,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 200,
+        "request_bytes": 116550
+      },
+      {
+        "ok": true,
+        "latency_ms": 99.7131,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 200,
+        "request_bytes": 116550
+      },
+      {
+        "ok": true,
+        "latency_ms": 100.3587,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 200,
+        "request_bytes": 116550
+      },
+      {
+        "ok": true,
+        "latency_ms": 100.6827,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 200,
+        "request_bytes": 116550
+      }
+    ],
+    "image_1280x720_ocr2000": [
+      {
+        "ok": true,
+        "latency_ms": 302.8626,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 2000,
+        "request_bytes": 118350
+      },
+      {
+        "ok": true,
+        "latency_ms": 110.6819,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 2000,
+        "request_bytes": 118350
+      },
+      {
+        "ok": true,
+        "latency_ms": 111.369,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 2000,
+        "request_bytes": 118350
+      },
+      {
+        "ok": true,
+        "latency_ms": 111.1241,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1280,
+        "original_height": 720,
+        "prepared_width": 1280,
+        "prepared_height": 720,
+        "image_jpeg_bytes": 87112,
+        "ocr_chars": 2000,
+        "request_bytes": 118350
+      }
+    ],
+    "image_1920x1080_ocr0": [
+      {
+        "ok": true,
+        "latency_ms": 922.3432,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 0,
+        "request_bytes": 119660
+      },
+      {
+        "ok": true,
+        "latency_ms": 144.2494,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 0,
+        "request_bytes": 119660
+      },
+      {
+        "ok": true,
+        "latency_ms": 133.5247,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 0,
+        "request_bytes": 119660
+      },
+      {
+        "ok": true,
+        "latency_ms": 134.5002,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 0,
+        "request_bytes": 119660
+      }
+    ],
+    "image_1920x1080_ocr200": [
+      {
+        "ok": true,
+        "latency_ms": 182.8585,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 200,
+        "request_bytes": 119886
+      },
+      {
+        "ok": true,
+        "latency_ms": 135.7045,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 200,
+        "request_bytes": 119886
+      },
+      {
+        "ok": true,
+        "latency_ms": 134.9382,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 200,
+        "request_bytes": 119886
+      },
+      {
+        "ok": true,
+        "latency_ms": 135.0719,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 200,
+        "request_bytes": 119886
+      }
+    ],
+    "image_1920x1080_ocr2000": [
+      {
+        "ok": true,
+        "latency_ms": 338.2501,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 2000,
+        "request_bytes": 121686
+      },
+      {
+        "ok": true,
+        "latency_ms": 156.5121,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 2000,
+        "request_bytes": 121686
+      },
+      {
+        "ok": true,
+        "latency_ms": 139.5942,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 2000,
+        "request_bytes": 121686
+      },
+      {
+        "ok": true,
+        "latency_ms": 140.7575,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 1920,
+        "original_height": 1080,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89614,
+        "ocr_chars": 2000,
+        "request_bytes": 121686
+      }
+    ],
+    "image_2560x1440_ocr0": [
+      {
+        "ok": true,
+        "latency_ms": 996.2354,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 0,
+        "request_bytes": 118900
+      },
+      {
+        "ok": true,
+        "latency_ms": 181.0817,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 0,
+        "request_bytes": 118900
+      },
+      {
+        "ok": true,
+        "latency_ms": 167.9563,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 0,
+        "request_bytes": 118900
+      },
+      {
+        "ok": true,
+        "latency_ms": 166.857,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_only",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 0,
+        "request_bytes": 118900
+      }
+    ],
+    "image_2560x1440_ocr200": [
+      {
+        "ok": true,
+        "latency_ms": 213.3413,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 200,
+        "request_bytes": 119126
+      },
+      {
+        "ok": true,
+        "latency_ms": 167.1337,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 200,
+        "request_bytes": 119126
+      },
+      {
+        "ok": true,
+        "latency_ms": 169.5203,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 200,
+        "request_bytes": 119126
+      },
+      {
+        "ok": true,
+        "latency_ms": 168.4947,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 200,
+        "request_bytes": 119126
+      }
+    ],
+    "image_2560x1440_ocr2000": [
+      {
+        "ok": true,
+        "latency_ms": 350.3825,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 2000,
+        "request_bytes": 120926
+      },
+      {
+        "ok": true,
+        "latency_ms": 180.3216,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 2000,
+        "request_bytes": 120926
+      },
+      {
+        "ok": true,
+        "latency_ms": 169.148,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 2000,
+        "request_bytes": 120926
+      },
+      {
+        "ok": true,
+        "latency_ms": 169.1516,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "image_ocr",
+        "original_width": 2560,
+        "original_height": 1440,
+        "prepared_width": 1365,
+        "prepared_height": 768,
+        "image_jpeg_bytes": 89046,
+        "ocr_chars": 2000,
+        "request_bytes": 120926
+      }
+    ],
+    "sweep_conc_1": [
+      {
+        "ok": true,
+        "latency_ms": 80.6868,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 50,
+        "request_bytes": 125
+      },
+      {
+        "ok": true,
+        "latency_ms": 80.6392,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 38,
+        "request_bytes": 113
+      },
+      {
+        "ok": true,
+        "latency_ms": 79.48,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 53,
+        "request_bytes": 128
+      },
+      {
+        "ok": true,
+        "latency_ms": 79.8225,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 41,
+        "request_bytes": 116
+      },
+      {
+        "ok": true,
+        "latency_ms": 79.2617,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 49,
+        "request_bytes": 124
+      },
+      {
+        "ok": true,
+        "latency_ms": 79.0753,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 46,
+        "request_bytes": 121
+      },
+      {
+        "ok": true,
+        "latency_ms": 82.9288,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 16,
+        "request_bytes": 111
+      },
+      {
+        "ok": true,
+        "latency_ms": 84.0109,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 45,
+        "request_bytes": 120
+      }
+    ],
+    "sweep_conc_2": [
+      {
+        "ok": true,
+        "latency_ms": 84.3181,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 50,
+        "request_bytes": 125
+      },
+      {
+        "ok": true,
+        "latency_ms": 157.3026,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 38,
+        "request_bytes": 113
+      },
+      {
+        "ok": true,
+        "latency_ms": 145.0351,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 53,
+        "request_bytes": 128
+      },
+      {
+        "ok": true,
+        "latency_ms": 145.1478,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 41,
+        "request_bytes": 116
+      },
+      {
+        "ok": true,
+        "latency_ms": 146.7059,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 49,
+        "request_bytes": 124
+      },
+      {
+        "ok": true,
+        "latency_ms": 146.1525,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 46,
+        "request_bytes": 121
+      },
+      {
+        "ok": true,
+        "latency_ms": 146.5702,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 16,
+        "request_bytes": 111
+      },
+      {
+        "ok": true,
+        "latency_ms": 146.1189,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 45,
+        "request_bytes": 120
+      }
+    ],
+    "sweep_conc_4": [
+      {
+        "ok": true,
+        "latency_ms": 83.6319,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 50,
+        "request_bytes": 125
+      },
+      {
+        "ok": true,
+        "latency_ms": 187.8278,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 38,
+        "request_bytes": 113
+      },
+      {
+        "ok": true,
+        "latency_ms": 193.2995,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 53,
+        "request_bytes": 128
+      },
+      {
+        "ok": true,
+        "latency_ms": 196.9002,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 41,
+        "request_bytes": 116
+      },
+      {
+        "ok": true,
+        "latency_ms": 165.2649,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 49,
+        "request_bytes": 124
+      },
+      {
+        "ok": true,
+        "latency_ms": 161.3518,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 46,
+        "request_bytes": 121
+      },
+      {
+        "ok": true,
+        "latency_ms": 154.6882,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 16,
+        "request_bytes": 111
+      },
+      {
+        "ok": true,
+        "latency_ms": 155.5774,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 45,
+        "request_bytes": 120
+      }
+    ],
+    "sweep_conc_8": [
+      {
+        "ok": true,
+        "latency_ms": 107.9916,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 50,
+        "request_bytes": 125
+      },
+      {
+        "ok": true,
+        "latency_ms": 113.6836,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 38,
+        "request_bytes": 113
+      },
+      {
+        "ok": true,
+        "latency_ms": 238.4773,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 53,
+        "request_bytes": 128
+      },
+      {
+        "ok": true,
+        "latency_ms": 236.8948,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 41,
+        "request_bytes": 116
+      },
+      {
+        "ok": true,
+        "latency_ms": 232.3716,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 49,
+        "request_bytes": 124
+      },
+      {
+        "ok": true,
+        "latency_ms": 240.7256,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 46,
+        "request_bytes": 121
+      },
+      {
+        "ok": true,
+        "latency_ms": 239.0796,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 16,
+        "request_bytes": 111
+      },
+      {
+        "ok": true,
+        "latency_ms": 234.4345,
+        "dimension": 4096,
+        "error_type": null,
+        "error": null,
+        "kind": "text_sweep",
+        "text_chars": 45,
+        "request_bytes": 120
+      }
+    ]
+  }
+}

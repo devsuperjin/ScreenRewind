@@ -44,7 +44,7 @@ class OCRConfig(_Model):
 class EmbeddingConfig(_Model):
     base_url: str = "http://127.0.0.1:8000/v1"
     api_key_env: str = "RECALL_EMBEDDING_API_KEY"
-    model: str = "Qwen/Qwen3-VL-Embedding-2B"
+    model: str = "Qwen/Qwen3-VL-Embedding-8B"
     model_revision: str = "unknown"
     timeout_seconds: float = Field(60.0, gt=0)
     concurrency: int = Field(2, ge=1)

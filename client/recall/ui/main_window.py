@@ -837,9 +837,11 @@ class MainWindow(QMainWindow):
         else:
             self._embedding_label.setText("Embedding: unknown")
         if state != "offline":
-            self._embedding_label.setToolTip(
-                "Status of the configured embedding server."
-            )
+            model = (self._last_status.get("embedding") or {}).get("model") \
+                or self._config.embedding.model
+            base_url = (self._last_status.get("embedding") or {}).get("base_url") \
+                or self._config.embedding.base_url
+            self._embedding_label.setToolTip(f"{model}\n{base_url}")
 
     def _on_embedding_offline(self) -> None:
         self._embedding_state = "offline"
