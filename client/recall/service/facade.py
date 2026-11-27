@@ -68,6 +68,9 @@ class Recall:
             self.config, backend, self.metadata, self.images, self.tasks,
             self.ocr_worker, task_key=self.task_key(),
         )
+        if self.metadata.get_setting("capture_paused") == "1":
+            self.capture.pause("restored")
+            logger.info("capture restored in paused state (user preference)")
         self.embedding_worker = EmbeddingWorker(
             self.config, self.client, self.metadata, self.tasks,
             self.images, self.vector_store,

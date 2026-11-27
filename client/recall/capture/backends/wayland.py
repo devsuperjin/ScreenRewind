@@ -256,6 +256,11 @@ class WaylandPortalBackend:
         """Wayland exposes no global active window; never fabricate metadata."""
         return None
 
+    def reinitialize(self) -> None:
+        """Rebuild the capture session (used after suspend or a dead stream)."""
+        self.close()
+        self.initialize()
+
     def close(self) -> None:
         for pipeline in self._pipelines.values():
             try:
@@ -374,6 +379,9 @@ async def _portal_flow(bus, *, token_file: Path, capture_windows: bool) -> dict:
         "types": Variant("u", 1 | (2 if capture_windows else 0)),
         "multiple": Variant("b", True),
         "cursor_mode": Variant("u", 1),
+        # Ask the portal to persist the selection; the returned restore token
+        # lets a resumed/restarted daemon reopen the stream without a new dialog.
+        "persist_mode": Variant("u", 2),
     }
     if restore_token:
         select_options["restore_token"] = Variant("s", restore_token)

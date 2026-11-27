@@ -83,6 +83,7 @@ class EmbeddingClient:
         self.config = config
         self.base_url = config.base_url.rstrip("/")
         self._dimension: int | None = None
+        self._transport = transport
         self._owns_client = client is None
         self._client = client or httpx.AsyncClient(
             timeout=httpx.Timeout(config.timeout_seconds, connect=10.0),
@@ -114,7 +115,8 @@ class EmbeddingClient:
             headers["Authorization"] = f"Bearer {api_key}"
         return headers
 
-    async def _post(self, payload: dict, *, interactive: bool) -> EmbeddingResponse:
+    async def _post(self, payload: dict, *, interactive: bool,
+                    _attempt: int = 0) -> EmbeddingResponse:
         gate = self._interactive_gate if interactive else self._background_gate
         async with gate:
             started = time.perf_counter()
@@ -123,7 +125,15 @@ class EmbeddingClient:
                     f"{self.base_url}/embeddings", json=payload, headers=self._headers()
                 )
             except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadTimeout,
-                    httpx.WriteTimeout, httpx.PoolTimeout, httpx.RemoteProtocolError) as exc:
+                    httpx.WriteTimeout, httpx.PoolTimeout, httpx.RemoteProtocolError,
+                    httpx.ReadError, httpx.WriteError) as exc:
+                # A suspended laptop leaves stale keep-alive sockets behind; retry
+                # once with a fresh connection before reporting the server down.
+                if self._owns_client and self._transport is None and _attempt == 0:
+                    logger.info("embedding transport error (%s); reconnecting",
+                                type(exc).__name__)
+                    await self._recreate_http_client()
+                    return await self._post(payload, interactive=interactive, _attempt=1)
                 raise EmbeddingUnavailable(f"embedding server unreachable: {type(exc).__name__}") from exc
             except httpx.HTTPError as exc:  # pragma: no cover - unusual transport errors
                 raise EmbeddingUnavailable(f"transport error: {type(exc).__name__}") from exc
@@ -153,6 +163,16 @@ class EmbeddingClient:
                 len(response.request.content or b""),
             )
             return result
+
+    async def _recreate_http_client(self) -> None:
+        try:
+            await self._client.aclose()
+        except Exception:  # pragma: no cover - already closed
+            pass
+        self._client = httpx.AsyncClient(
+            timeout=httpx.Timeout(self.config.timeout_seconds, connect=10.0),
+            verify=self.config.verify_tls,
+        )
 
     # -- API -------------------------------------------------------------
     async def embed_text(self, text: str, *, interactive: bool = True) -> list[float]:

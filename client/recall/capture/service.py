@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import threading
+import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Callable
@@ -27,6 +27,7 @@ from recall.utils.timeutil import now_ms
 logger = logging.getLogger(__name__)
 
 CONSENT_KEY = "consent_granted"
+PAUSED_KEY = "capture_paused"
 LAST_CAPTURE_KEY = "last_capture_ms"
 
 
@@ -44,6 +45,7 @@ class CaptureStats:
     last_error: str | None = None
     last_capture_ms: int | None = None
     backend: str = "none"
+    recoveries: int = 0
     monitors: list[dict] = field(default_factory=list)
 
 
@@ -76,6 +78,12 @@ class CaptureService:
         self._stop = asyncio.Event()
         self._on_pause_changed = on_pause_changed
         self._ocr_available = bool(config.ocr.enabled and ocr_worker is not None)
+        self._last_wall = time.time()
+        self._last_mono = time.monotonic()
+        self._empty_captures = 0
+        self._last_recovery = 0.0
+        self._last_frame_mono = 0.0
+        self._initializing = False
 
     # -- lifecycle -------------------------------------------------------
     @property
@@ -90,6 +98,9 @@ class CaptureService:
         self._stop.set()
 
     def pause(self, reason: str = "user") -> None:
+        # Persist the user's choice: a daemon restart (or reboot) must not
+        # silently start recording again.
+        self.metadata.set_setting(PAUSED_KEY, "1")
         if not self.paused:
             self.paused = True
             self._pause_reason = reason
@@ -98,6 +109,7 @@ class CaptureService:
                 self._on_pause_changed(True)
 
     def resume(self) -> None:
+        self.metadata.set_setting(PAUSED_KEY, "0")
         if self.paused:
             self.paused = False
             self._pause_reason = None
@@ -147,6 +159,7 @@ class CaptureService:
     async def _tick(self) -> None:
         if self.paused or not self.running:
             return
+        await self._check_wake_from_sleep()
         if self.config.privacy.pause_on_screen_lock and await asyncio.to_thread(screen_locked):
             self._pause_reason = "screen-locked"
             return
@@ -159,14 +172,53 @@ class CaptureService:
             logger.exception("capture failed")
             return
         if not frames:
+            self._empty_captures += 1
             self.stats.last_error = "capture returned no frames"
+            # A dead PipeWire session after suspend never errors, it just returns
+            # nothing; try to re-establish it, at most once a minute.
+            if self._empty_captures >= 3:
+                await self._recover_backend("no frames")
             return
+        self._empty_captures = 0
+        self._last_frame_mono = time.monotonic()
         self.stats.frames_captured += len(frames)
         for frame in frames:
             await self.queue.put(frame)
         self.stats.dropped_frames = self.queue.dropped
         self.stats.last_capture_ms = frames[0].timestamp_ms
         self.metadata.set_setting(LAST_CAPTURE_KEY, str(frames[0].timestamp_ms))
+
+    async def _check_wake_from_sleep(self) -> None:
+        """Detect a suspend/resume gap and rebuild the capture session."""
+        wall, mono = time.time(), time.monotonic()
+        gap = (wall - self._last_wall) - (mono - self._last_mono)
+        self._last_wall, self._last_mono = wall, mono
+        if gap > 30.0:
+            logger.info("system resumed after ~%.0fs sleep; reinitializing capture", gap)
+            await self._recover_backend("resumed from sleep", force=True)
+
+    async def _recover_backend(self, reason: str, *, force: bool = False) -> None:
+        if self.backend is None:
+            return
+        now = time.monotonic()
+        if not force and now - self._last_recovery < 60.0:
+            return
+        self._last_recovery = now
+        try:
+            reinit = getattr(self.backend, "reinitialize", None)
+            if callable(reinit):
+                await asyncio.to_thread(reinit)
+            else:
+                await asyncio.to_thread(self.backend.close)
+                await asyncio.to_thread(self.backend.initialize)
+            self.detector.reset()
+            self._empty_captures = 0
+            self.stats.recoveries += 1
+            self.stats.last_error = None
+            logger.info("capture backend reinitialized (%s)", reason)
+        except Exception as exc:  # noqa: BLE001 - reported, next tick retries
+            self.stats.last_error = f"recovery failed: {type(exc).__name__}: {exc}"
+            logger.warning("capture recovery failed (%s): %s", reason, exc)
 
     async def capture_now(self) -> int:
         """Capture immediately, bypassing the interval (still privacy-filtered)."""
@@ -321,12 +373,19 @@ class CaptureService:
     # -- status ----------------------------------------------------------
     def status(self) -> dict:
         counts = self.tasks.counts()
+        if self._initializing:
+            backend_state = "starting"
+        elif self.stats.backend not in ("", "none", "unknown"):
+            backend_state = "ready"
+        else:
+            backend_state = "unavailable"
         return {
             "running": self.running and not self.paused,
             "paused": self.paused,
             "paused_reason": self._pause_reason,
             "consent_granted": self.consent_granted(),
             "backend": self.stats.backend,
+            "backend_state": backend_state,
             "interval_seconds": self.config.capture.interval_seconds,
             "capture_enabled": self.config.capture.enabled,
             "last_capture_ms": self.stats.last_capture_ms,
@@ -342,6 +401,7 @@ class CaptureService:
                 "redacted": self.stats.redacted,
                 "ocr_failures": self.stats.ocr_failures,
                 "capture_errors": self.stats.capture_errors,
+                "recoveries": self.stats.recoveries,
             },
             "tasks": counts,
             "pending_tasks": counts.get("PENDING", 0) + counts.get("RUNNING", 0),

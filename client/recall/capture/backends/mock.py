@@ -106,6 +106,11 @@ class MockCaptureBackend:
     def get_active_window(self) -> WindowInfo | None:
         return WindowInfo(application=self.app, window_title=self.titles[0], pid=None)
 
+    def reinitialize(self) -> None:
+        """Rebuild the capture session (used after suspend or a dead stream)."""
+        self.close()
+        self.initialize()
+
     def close(self) -> None:
         self._initialized = False
 

@@ -68,6 +68,7 @@ class MainWindow(QMainWindow):
         self._action_busy = False
         self._service_running = False
         self._paused = False
+        self._consent_granted = False
         self._pending = 0
         self._mode: str | None = None
         self._embedding_state = "unknown"
@@ -106,6 +107,7 @@ class MainWindow(QMainWindow):
         right_layout = QVBoxLayout(right)
         right_layout.setContentsMargins(14, 12, 14, 0)
         right_layout.setSpacing(0)
+        right_layout.addWidget(self._build_record_bar())
         right_layout.addWidget(self._build_banner())
 
         self._stack = QStackedWidget()
@@ -207,6 +209,85 @@ class MainWindow(QMainWindow):
         layout.addWidget(version)
 
         return sidebar
+
+    def _build_record_bar(self) -> QWidget:
+        """Prominent recording control: the primary way to start/stop capture."""
+        bar = QFrame()
+        bar.setObjectName("RecordBar")
+        bar.setStyleSheet(
+            "QFrame#RecordBar { background: rgba(127,127,127,0.08);"
+            " border: 1px solid rgba(127,127,127,0.20); border-radius: 8px; }"
+        )
+        layout = QHBoxLayout(bar)
+        layout.setContentsMargins(14, 8, 10, 8)
+        layout.setSpacing(10)
+        self._record_dot = QLabel("●")
+        self._record_dot.setStyleSheet("font-size: 16px; color: #999;")
+        self._record_title = QLabel("Screen recording")
+        self._record_title.setStyleSheet("font-weight: 600;")
+        self._record_detail = QLabel("")
+        self._record_detail.setProperty("muted", True)
+        self._record_button = QPushButton("Start recording")
+        self._record_button.setMinimumWidth(150)
+        self._record_button.clicked.connect(self.toggle_capture)
+        layout.addWidget(self._record_dot)
+        layout.addWidget(self._record_title)
+        layout.addWidget(self._record_detail)
+        layout.addStretch(1)
+        layout.addWidget(self._record_button)
+        return bar
+
+    def _update_record_bar(self, *, running: bool, capture_enabled: bool,
+                           interval: float, backend: str,
+                           backend_state: str = "ready") -> None:
+        consent = self._consent_granted
+        if running and backend_state == "starting":
+            self._record_dot.setStyleSheet("font-size: 16px; color: #d9a13b;")
+            self._record_detail.setText("waiting for screen-share permission…")
+            self._record_button.setText("Waiting…")
+            self._record_button.setStyleSheet(
+                "QPushButton { border: none; border-radius: 6px; padding: 6px 14px;"
+                " font-weight: 600; background: #555; color: #ddd; }"
+            )
+            self._record_button.setEnabled(False)
+            return
+        if running and backend_state == "unavailable":
+            self._record_dot.setStyleSheet("font-size: 16px; color: #e5484d;")
+            self._record_detail.setText("capture backend unavailable")
+            self._record_button.setText("Service settings")
+            self._record_button.setStyleSheet(
+                "QPushButton { border: none; border-radius: 6px; padding: 6px 14px;"
+                " font-weight: 600; background: #666; color: white; }"
+            )
+            self._record_button.setEnabled(True)
+            return
+        if not running:
+            dot, detail, button = "#999", "service offline", "Start service"
+            button_style = "background: #3574d4; color: white;"
+        elif not consent:
+            dot, detail, button = "#d9a13b", "consent required", "Grant consent"
+            button_style = "background: #d9a13b; color: #1b1b1b;"
+        elif not capture_enabled:
+            dot, detail, button = "#999", "disabled in settings", "Open settings"
+            button_style = "background: #666; color: white;"
+        elif self._paused:
+            dot, detail, button = "#999", "paused — nothing is saved", "Start recording"
+            button_style = "background: #2f9e63; color: white;"
+        else:
+            dot = "#e5484d"
+            detail = f"every {interval:g}s · {backend}"
+            button = "Stop recording"
+            button_style = "background: #e5484d; color: white;"
+        self._record_dot.setStyleSheet(f"font-size: 16px; color: {dot};")
+        self._record_detail.setText(detail)
+        self._record_button.setText(button)
+        self._record_button.setStyleSheet(
+            "QPushButton { border: none; border-radius: 6px; padding: 6px 14px;"
+            f" font-weight: 600; {button_style} }}"
+        )
+        self._record_button.setEnabled(
+            not (self._service_busy or self._action_busy)
+        )
 
     def _build_banner(self) -> QWidget:
         self._banner = QFrame()
@@ -366,6 +447,7 @@ class MainWindow(QMainWindow):
         self._mode = str(mode) if mode else None
         self._service_running = running
         self._paused = bool(status.get("paused"))
+        self._consent_granted = bool(status.get("consent_granted"))
         self._pending = int(status.get("pending_tasks", 0) or 0)
         capture_enabled = bool(status.get("capture_enabled", self._config.capture.enabled))
         runtime_backend = status.get("backend")
@@ -398,6 +480,13 @@ class MainWindow(QMainWindow):
         else:
             capture_state = "idle"
         self._capture_label.setText(f"Capture: {capture_state}")
+        self._update_record_bar(
+            running=running,
+            capture_enabled=capture_enabled,
+            interval=float(status.get("interval_seconds", self._config.capture.interval_seconds)),
+            backend=str(backend_name),
+            backend_state=str(status.get("backend_state") or "ready"),
+        )
         self._capture_label.setToolTip(
             f"Interval: {status.get('interval_seconds', '—')} s · "
             f"consent: {'granted' if status.get('consent_granted') else 'not granted'}"
@@ -461,8 +550,8 @@ class MainWindow(QMainWindow):
         self._stop_action.setEnabled(self._service_running and not busy)
         self._pause_action.setEnabled(self._service_running and not busy)
         self._capture_action.setEnabled(self._service_running and not busy)
-        self._pause_action.setText("Resume capture" if self._paused else "Pause capture")
-        self._pause_button.setText("Resume capture" if self._paused else "Pause capture")
+        self._pause_action.setText("Resume recording" if self._paused else "Pause recording")
+        self._pause_button.setText("Resume recording" if self._paused else "Pause recording")
         self._pause_button.setEnabled(self._service_running and not busy)
         self._capture_button.setEnabled(self._service_running and not busy)
         if not self._banner.isHidden():
@@ -577,13 +666,28 @@ class MainWindow(QMainWindow):
         )
 
     def toggle_capture(self) -> None:
-        if self._action_busy:
+        if self._action_busy or self._service_busy:
             return
         if not self._service_running:
+            self.start_service()
+            return
+        if not self._consent_granted:
+            self._nav.setCurrentRow(2)
             QMessageBox.information(
                 self,
-                "Background service required",
-                "Start the background service before changing capture state.",
+                "Consent required",
+                "Recording is stopped until you grant consent in Settings. "
+                "Recall stores screenshots locally and sends a downscaled image "
+                "plus OCR text to your embedding server.",
+            )
+            return
+        if not self._config.capture.enabled:
+            self._nav.setCurrentRow(2)
+            QMessageBox.information(
+                self,
+                "Capture disabled",
+                "Capture is disabled in Settings. Enable it and restart the "
+                "background service.",
             )
             return
         self._action_busy = True

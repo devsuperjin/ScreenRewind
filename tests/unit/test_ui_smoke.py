@@ -77,3 +77,51 @@ def test_ui_entry_point_is_importable():
     from recall.ui.app import main
 
     assert callable(main)
+
+
+def test_record_bar_reflects_recording_state(tmp_path, monkeypatch, qapp):
+    """The prominent record control must match status: on/off/starting/offline."""
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+
+    from recall.config import AppConfig
+    from recall.ui.main_window import MainWindow
+
+    config = AppConfig.model_validate({
+        "capture": {"enabled": True, "backend": "mock"},
+        "storage": {"data_dir": str(tmp_path / "data")},
+        "embedding": {"base_url": "http://127.0.0.1:9/v1", "timeout_seconds": 1},
+        "privacy": {"require_consent": True},
+    })
+    window = MainWindow(config, config_path=str(tmp_path / "config.yaml"))
+    base = {
+        "mode": "direct",
+        "service_running": True,
+        "consent_granted": True,
+        "capture_enabled": True,
+        "paused": False,
+        "interval_seconds": 5,
+        "backend": "wayland",
+        "backend_state": "ready",
+        "pending_tasks": 0,
+        "tasks": {},
+        "storage": {"snapshots": 0, "total_bytes": 0},
+        "data_dir": str(tmp_path / "data"),
+    }
+    try:
+        window._apply_status(dict(base))
+        assert window._record_button.text() == "Stop recording"
+        window._apply_status(dict(base, paused=True))
+        assert window._record_button.text() == "Start recording"
+        window._apply_status(dict(base, backend_state="starting"))
+        assert window._record_button.text() == "Waiting…"
+        window._apply_status(dict(base, consent_granted=False))
+        assert window._record_button.text() == "Grant consent"
+        window._apply_status(dict(base, service_running=False))
+        assert window._record_button.text() == "Start service"
+    finally:
+        window.close()

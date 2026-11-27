@@ -145,6 +145,11 @@ class X11CaptureBackend:
         except OSError:
             return None
 
+    def reinitialize(self) -> None:
+        """Rebuild the capture session (used after suspend or a dead stream)."""
+        self.close()
+        self.initialize()
+
     def close(self) -> None:
         if self._display is not None:
             try:

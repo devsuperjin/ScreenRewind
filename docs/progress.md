@@ -18,14 +18,14 @@ development host; nothing is estimated or invented.
 | Deletion consistency | snapshot + files + tasks + vectors removed; workers skip deleted snapshots |
 | IPC daemon, pause/resume/capture-now | live CLI smoke run |
 | Consent gating, exclusions, sensitive skip/redact, retention/quota | unit/integration tests |
-| Desktop UI | offscreen smoke test + manual offscreen flows |
+| Desktop UI | offscreen smoke test + manual offscreen flows; prominent **Stop/Start recording** control (persisted across restarts) |
 
 ## Test results
 
 ```text
 # with the real embedding server running:
 RECALL_TEST_EMBEDDING_URL=http://127.0.0.1:8000/v1 uv run pytest -q
-107 passed, 1 skipped in 5.73s
+108 passed, 1 skipped in 12.7s
 
 # without a server (normal CI):
 uv run pytest -q
@@ -139,6 +139,34 @@ at the synthetic rate.
 - Real vLLM ROCm inference: **PASS** (2B, 2048-d, text/image/joint + cross-modal).
 - Real GPU pytest tier: **2 passed** with `RECALL_TEST_EMBEDDING_URL` set.
 - 8B alternative: **PASS** during validation (4096-d); not the running default.
+
+## Post-suspend recovery and recording control (2026-11-27)
+
+The stack stopped producing snapshots after the machine slept overnight. Two
+independent failures were found:
+
+1. **Dead keep-alive socket** — the daemon's long-lived HTTP connection to vLLM
+   was invalid after resume (`ReadError`), so queries failed even though the
+   server was healthy. `EmbeddingClient` now retries once with a fresh connection
+   on transport errors.
+2. **Dead Wayland stream** — the portal/PipeWire session does not survive suspend;
+   capture returned no frames and dedup kept the last one. The capture service now
+   detects a wall-clock/monotonic gap > 30 s, rebuilds the portal session (restore
+   token persisted via `persist_mode=2`), resets dedup and increments a
+   `recoveries` counter. Repeated empty captures also trigger a rate-limited
+   rebuild.
+
+The UI gained a prominent **Screen recording** bar (top right):
+
+- `Stop recording` / `Start recording` toggles capture through the daemon;
+- states for `Starting service`, `Grant consent`, `Capture disabled`,
+  `Waiting for screen-share permission`, `Backend unavailable`;
+- the pause choice is stored in SQLite (`capture_paused`) and honoured by the
+  daemon after a restart, so recording never resumes silently;
+- the window raises itself when launched from the CLI.
+
+Verified live: portal restored, new snapshots indexed, pause persisted across a
+daemon restart, and the record bar rendered "Stop recording" in a captured frame.
 
 ## Known gaps / next steps
 

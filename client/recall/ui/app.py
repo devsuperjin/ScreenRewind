@@ -49,6 +49,10 @@ def main(config: AppConfig, config_path: str | None = None) -> int:
     tray = create_tray(window)
     window.attach_tray(tray)
     window.show()
+    # The daemon/CLI may launch us from a background process; ask the compositor
+    # to focus the window so the recording control is immediately visible.
+    window.raise_()
+    window.activateWindow()
     try:
         return int(app.exec())
     finally:
