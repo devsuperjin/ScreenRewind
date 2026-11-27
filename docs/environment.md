@@ -68,11 +68,11 @@ Filesystem      Size  Used Avail Use% Mounted on
 | Desktop | GNOME on Wayland (`XDG_SESSION_TYPE=wayland`), XWayland available at `DISPLAY=:0` |
 | Capture observation | X11/mss sees the XWayland root only and returns black frames; the portal backend is required on this session |
 | vLLM ROCm | container `vllm-triton-base:20261019` (vLLM 0.32.1rc1.dev, torch 2.12+rocm10.0, gfx1151 build) |
-| Model weights | `Qwen/Qwen3-VL-Embedding-2B` (4.26 GB) on `/mnt/ai_toolpartition/recall-embedding/models`, downloaded via ModelScope |
-| Real inference | **PASS** — 2048-d text/image/joint embeddings, cross-modal smoke test |
+| Model weights | `Qwen/Qwen3-VL-Embedding-8B` (~16 GB) on `/mnt/ai_toolpartition/recall-embedding/models`, downloaded via ModelScope |
+| Real inference | **PASS** — 4096-d text/image/joint embeddings, cross-modal smoke test |
 
 `server/check_rocm.sh` reports device prerequisites PASS. Real inference was then
 verified with the locally available ROCm vLLM image and ModelScope weights: the
-2B model loads in 4.27 GiB, serves 2048-dimensional normalized embeddings, and
+8B model loads in ~16 GiB, serves 4096-dimensional normalized embeddings, and
 passes text, image, joint and cross-modal checks. Deployment details and the
 reproduction command are in `server/README.md`.

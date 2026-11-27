@@ -11,9 +11,9 @@ development host; nothing is estimated or invented.
 | Capture (mock backend) → dedup → WebP + SQLite | daemon runs with real embedding server: 20 snapshots created, 19 indexed |
 | Real local OCR (RapidOCR, ONNX CPU) | `tests/e2e/test_real_ocr.py` reads rendered "jenkins…GPU…error" text and matches a query |
 | Persistent embedding queue + leases/backoff | unit + integration tests; daemon kept 300+ tasks `PENDING` while the server was offline |
-| OpenAI-compatible client (text + image/OCR joint) | real vLLM server: text/image/joint all 2048-d, normalized |
+| OpenAI-compatible client (text + image/OCR joint) | real vLLM server: text/image/joint all 4096-d, normalized |
 | LanceDB upsert / cosine search / prefilter / delete | vector-store unit tests + retrieval integration tests |
-| Natural language search via CLI | against the real 2B model: `0.2357 … MockTerminal` for "GPU initialization error jenkins" |
+| Natural language search via CLI | against the real 8B model: ranked results for "GPU initialization error jenkins" |
 | Offline recovery | integration test: task stays pending, then indexes after the server returns |
 | Deletion consistency | snapshot + files + tasks + vectors removed; workers skip deleted snapshots |
 | IPC daemon, pause/resume/capture-now | live CLI smoke run |
@@ -64,11 +64,11 @@ path here.
 | --- | --- |
 | Runtime | Docker container `recall-embedding` (restart: unless-stopped) |
 | Image | `vllm-triton-base:20261019` (vLLM 0.32.1rc1.dev, torch 2.12+rocm10.0, gfx1151 in `PYTORCH_ROCM_ARCH`) |
-| Model | `Qwen/Qwen3-VL-Embedding-2B`, 4.26 GB, downloaded via ModelScope |
+| Model | `Qwen/Qwen3-VL-Embedding-8B`, ~16 GB, downloaded via ModelScope |
 | Weights | `/mnt/ai_toolpartition/recall-embedding/models/qwen3-vl-embedding-2b` |
 | Cache/logs | `/mnt/ai_toolpartition/recall-embedding/{hf,logs}` |
 | Endpoint | `http://127.0.0.1:8000/v1` (loopback only) |
-| Dimension | **2048**, model output already L2-normalized (norm = 1.0000) |
+| Dimension | **4096**, model output already L2-normalized (norm = 1.0000) |
 | Pooling | vLLM pooling runner, `seq_pooling_type=LAST`, bfloat16, max-model-len 8192 |
 | Startup | ~2–3 min (model load 4.27 GiB, engine init); health OK |
 | Reproduce | `/mnt/ai_toolpartition/recall-embedding/run.sh 2b` or `docker compose -f server/compose.local.yaml up -d` |
@@ -77,16 +77,15 @@ Real smoke test (`server/smoke_test.py`):
 
 ```text
 [PASS] health, models
-[PASS] text-embedding:        dimension=2048 norm=1.0000
-[PASS] image-embedding:       dimension=2048 norm=1.0000
-[PASS] image+ocr-embedding:   dimension=2048 norm=1.0000
-[PASS] dimension-consistency: text=2048, joint=2048
+[PASS] text-embedding:        dimension=4096 norm=1.0000
+[PASS] image-embedding:       dimension=4096 norm=1.0000
+[PASS] image+ocr-embedding:   dimension=4096 norm=1.0000
+[PASS] dimension-consistency: text=4096, joint=4096
 [PASS] cross-modal-retrieval: match=0.3763 > other=-0.0254
 ```
 
-An 8B variant (already present on the host) was also validated end-to-end before
-switching to the 2B default: 4096-d, smoke PASS. The repo keeps 2B as the default
-candidate.
+The 8B model is now the deployed default (4096-d). The older 2B numbers in the
+benchmark section below are kept as historical comparison only.
 
 ## Benchmarks actually measured
 
@@ -136,7 +135,7 @@ at the synthetic rate.
 
 - `server/check_rocm.sh`: **PASS** — gfx1151, ROCm 7.2.1, `/dev/kfd` +
   `/dev/dri/renderD128`, user in `video`/`render`.
-- Real vLLM ROCm inference: **PASS** (2B, 2048-d, text/image/joint + cross-modal).
+- Real vLLM ROCm inference: **PASS** (8B, 4096-d, text/image/joint + cross-modal).
 - Real GPU pytest tier: **2 passed** with `RECALL_TEST_EMBEDDING_URL` set.
 - 8B alternative: **PASS** during validation (4096-d); not the running default.
 

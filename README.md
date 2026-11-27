@@ -26,7 +26,7 @@ X11 / Wayland portal / mock capture
 | X11 backend | verified on X11 (under Wayland/XWayland frames are black — use the portal) |
 | Wayland portal backend | **verified live** (interactive consent, PipeWire frames) |
 | Real local OCR (RapidOCR, ONNX CPU) | verified in an end-to-end test |
-| vLLM ROCm GPU inference, real model | **verified** — Qwen3-VL-Embedding-2B, 2048-d, smoke PASS on gfx1151 |
+| vLLM ROCm GPU inference, real model | **verified** — Qwen3-VL-Embedding-8B, 4096-d, smoke PASS on gfx1151 |
 | ROCm device prerequisites | **PASS** (`/dev/kfd`, `/dev/dri`, gfx1151, ROCm 7.2.1) |
 | Benchmarks | real numbers for embedding latency, retrieval accuracy and vector search |
 
@@ -124,9 +124,9 @@ uv run recall benchmark embedding --concurrency 1 --requests 20
 uv run recall benchmark retrieval
 ```
 
-Measured on this host with the real 2B server: text p50 24 ms (41 req/s at
-concurrency 1), 1080p screenshot + 2000-char OCR p50 88 ms, 8-way text 89.9 req/s;
-retrieval R@1 0.80 / R@5 1.00 / MRR 0.883 on the synthetic fixture set. Benchmarks
+Measured on this host with the real 8B server: text p50 ≈80 ms, 1280×720
+screenshot + 2000-char OCR p50 ≈175 ms, 8-way text ≈33 req/s; retrieval
+R@1 0.90 / R@5 1.00 / MRR 0.933 on the synthetic fixture set. Benchmarks
 only report measurements they actually took; without a reachable embedding server
 they write `"status": "NOT_RUN"`. Random-vector results prove performance, not
 semantic quality. See [`docs/benchmark.md`](docs/benchmark.md).
@@ -154,7 +154,7 @@ read [`docs/security.md`](docs/security.md) before using this on sensitive work.
 
 - The verified server uses a locally built ROCm vLLM image
   (`vllm-triton-base:20261019`, vLLM 0.32.1rc1.dev, PyTorch 2.12+rocm10.0) and
-  local 2B weights downloaded via ModelScope; `server/README.md` documents the
+  local 8B weights downloaded via ModelScope; `server/README.md` documents the
   exact deployment. The official `vllm/vllm-openai-rocm` image path is provided
   but was not the one validated here (no direct network pull was performed).
 - Wayland capture depends on the desktop portal and the user's screen selection;

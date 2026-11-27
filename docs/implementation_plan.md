@@ -38,7 +38,7 @@ claimed.
   tag `vllm/vllm-openai-rocm:v0.33.0-rocm72`), `server/check_rocm.sh`,
   `server/smoke_test.py` (text/image/joint/cross-modal).
 - Verified: client against a mock OpenAI-compatible server (unit/integration/e2e)
-  **and against a real vLLM ROCm server**: Qwen3-VL-Embedding-2B, 2048-d,
+  **and against a real vLLM ROCm server**: Qwen3-VL-Embedding-8B, 4096-d,
   text/image/joint + cross-modal smoke PASS, GPU pytest tier 2 passed. Deployment
   uses the locally built ROCm image and ModelScope weights on
   `/mnt/ai_toolpartition` (see `server/README.md`).

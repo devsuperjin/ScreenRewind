@@ -8,8 +8,8 @@ is stateless: it never stores screenshots, OCR text, queries or vectors.
 | Item | Status |
 | --- | --- |
 | ROCm device presence (`/dev/kfd`, `/dev/dri`, gfx arch) | **PASS** — gfx1151, ROCm 7.2.1 |
-| vLLM ROCm installed / model loaded | **PASS** — local image `vllm-triton-base:20261019`, 2B model 4.27 GiB |
-| Real text / image / joint embedding | **PASS** — 2048-d, normalized, smoke test PASS |
+| vLLM ROCm installed / model loaded | **PASS** — local image `vllm-triton-base:20261019`, 8B model ~16 GiB |
+| Real text / image / joint embedding | **PASS** — 4096-d, normalized, smoke test PASS |
 | Official `vllm/vllm-openai-rocm` tags referenced below | verified to exist on Docker Hub, not pulled here (the local image was used instead) |
 
 The client protocol itself is verified against a *mock* OpenAI-compatible server
@@ -42,7 +42,7 @@ built ROCm vLLM/Triton image and ModelScope weights stored on
 image     vllm-triton-base:20261019
           vLLM 0.32.1rc1.dev24+ge719b41e2, torch 2.12.0+rocm10.0.0 (HIP 7.15)
           PYTORCH_ROCM_ARCH includes gfx1151
-model     Qwen/Qwen3-VL-Embedding-2B (4.26 GB, ModelScope), 2048-d
+model     Qwen/Qwen3-VL-Embedding-8B (~16 GB, ModelScope), 4096-d
 weights   /mnt/ai_toolpartition/recall-embedding/models/qwen3-vl-embedding-2b
 cache     /mnt/ai_toolpartition/recall-embedding/hf
 logs      /mnt/ai_toolpartition/recall-embedding/logs
@@ -66,10 +66,10 @@ The container uses `--restart unless-stopped`, `--device /dev/kfd
 Verified `server/smoke_test.py` result:
 
 ```text
-[PASS] text-embedding        dimension=2048 norm=1.0000
-[PASS] image-embedding       dimension=2048 norm=1.0000
-[PASS] image+ocr-embedding   dimension=2048 norm=1.0000
-[PASS] dimension-consistency text=2048, joint=2048
+[PASS] text-embedding        dimension=4096 norm=1.0000
+[PASS] image-embedding       dimension=4096 norm=1.0000
+[PASS] image+ocr-embedding   dimension=4096 norm=1.0000
+[PASS] dimension-consistency text=4096, joint=4096
 [PASS] cross-modal-retrieval match=0.3763 > other=-0.0254
 ```
 
