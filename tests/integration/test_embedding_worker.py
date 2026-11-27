@@ -49,7 +49,7 @@ async def test_worker_indexes_pending_snapshot(tmp_path, mock_server):
         assert store is not None and store.count() == 1
         assert len(mock_server.requests) == 1
         payload = mock_server.requests[0]
-        assert payload["messages"][0]["content"][1]["text"].startswith("ERROR")
+        assert payload["messages"][0]["content"][0]["text"].startswith("ERROR")
         row = facade.db.query_one(
             "SELECT embedding_width, embedding_height, embedding_payload_bytes,"
             " width, height FROM snapshots WHERE id='s1'"
