@@ -24,7 +24,7 @@ embedding:
   timeout_seconds: 60.0
   concurrency: 2
   max_retries: 5
-  max_image_pixels: 1048576
+  max_image_pixels: 4194304
   normalize: true
   verify_tls: true
 deduplication:

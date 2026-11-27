@@ -33,12 +33,21 @@ def text_payload(model: str, query: str) -> dict:
     }
 
 
+MAX_OCR_CHARS = 3000
+
+
 def snapshot_payload(model: str, jpeg_bytes: bytes, ocr_text: str) -> dict:
-    content: list[dict] = [
-        {"type": "image_url", "image_url": {"url": data_url(jpeg_bytes)}},
-    ]
-    if ocr_text.strip():
-        content.append({"type": "text", "text": ocr_text})
+    """Image + OCR joint payload.
+
+    OCR text goes *before* the image: with the model's last-token pooling the
+    final hidden state then comes from the image tokens, so visual queries are
+    not swamped by page chrome/OCR while the text remains in context.
+    """
+    content: list[dict] = []
+    text = (ocr_text or "").strip()[:MAX_OCR_CHARS]
+    if text:
+        content.append({"type": "text", "text": text})
+    content.append({"type": "image_url", "image_url": {"url": data_url(jpeg_bytes)}})
     return {
         "model": model,
         "messages": [{"role": "user", "content": content}],

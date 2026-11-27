@@ -28,10 +28,14 @@ def test_snapshot_payload_is_multimodal_messages():
     payload = snapshot_payload("m", b"\xff\xd8jpegbytes", "ERROR 42")
     assert payload["model"] == "m"
     content = payload["messages"][0]["content"]
-    assert content[0]["type"] == "image_url"
-    assert content[0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
-    assert content[1] == {"type": "text", "text": "ERROR 42"}
-    assert base64.b64decode(content[0]["image_url"]["url"].split(",", 1)[1]) == b"\xff\xd8jpegbytes"
+    # Text first, image last (last-token pooling keeps the visual semantics).
+    assert content[0] == {"type": "text", "text": "ERROR 42"}
+    assert content[1]["type"] == "image_url"
+    assert content[1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
+    assert base64.b64decode(content[1]["image_url"]["url"].split(",", 1)[1]) == b"\xff\xd8jpegbytes"
+    assert [c["type"] for c in snapshot_payload("m", b"x", "")["messages"][0]["content"]] == [
+        "image_url"
+    ]
 
 
 def test_data_url_roundtrip():

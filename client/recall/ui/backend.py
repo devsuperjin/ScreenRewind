@@ -234,9 +234,15 @@ class Backend:
         await self._close_facade()
 
     # -- status ----------------------------------------------------------
-    async def status(self) -> dict:
+    async def status(self, *, _allow_reconnect: bool = True) -> dict:
         if self._mode is None:
             await self.refresh_mode()
+        # The daemon can be restarted while the UI stays open; do not stay in
+        # read-only mode forever just because it was offline at startup.
+        if _allow_reconnect and self._mode == "direct" and await self._probe_daemon():
+            await self._close_facade()
+            self._mode = "daemon"
+            logger.info("background service is back; UI reconnected")
         if self._mode == "daemon":
             from recall.service.ipc import IPCError
 
@@ -247,7 +253,7 @@ class Backend:
                     raise BackendUnavailableError(f"service status failed: {exc}") from exc
                 logger.warning("background service disappeared: %s", exc)
                 await self.refresh_mode()
-                return await self.status()
+                return await self.status(_allow_reconnect=False)
             result = dict(payload or {})
             result["mode"] = "daemon"
             result["service_running"] = True

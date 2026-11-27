@@ -49,7 +49,7 @@ class EmbeddingConfig(_Model):
     timeout_seconds: float = Field(60.0, gt=0)
     concurrency: int = Field(2, ge=1)
     max_retries: int = Field(5, ge=0)
-    max_image_pixels: int = Field(1048576, gt=0)
+    max_image_pixels: int = Field(4194304, gt=0)
     normalize: bool = True
     verify_tls: bool = True
 

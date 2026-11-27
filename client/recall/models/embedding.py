@@ -8,8 +8,8 @@ import math
 from dataclasses import asdict, dataclass
 
 QUERY_TEMPLATE_VERSION = "qwen3-vl-embedding-query-v1"
-DOCUMENT_TEMPLATE_VERSION = "qwen3-vl-embedding-document-v1"
-PREPROCESSING_VERSION = "webp-jpeg-maxpixels-v1"
+DOCUMENT_TEMPLATE_VERSION = "qwen3-vl-embedding-document-v2-text-first"
+PREPROCESSING_VERSION = "webp-jpeg-maxpixels-v2-4mp"
 
 
 class EmbeddingValidationError(ValueError):

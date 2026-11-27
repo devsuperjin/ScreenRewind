@@ -34,8 +34,8 @@ async def test_embed_snapshot_sends_image_and_text(config, mock_server):
     await client.embed_snapshot(buffer.getvalue(), "jenkins failed")
     payload = mock_server.requests[-1]
     content = payload["messages"][0]["content"]
-    assert content[0]["type"] == "image_url"
-    assert content[1] == {"type": "text", "text": "jenkins failed"}
+    assert content[0] == {"type": "text", "text": "jenkins failed"}
+    assert content[1]["type"] == "image_url"
     await client.close()
 
 
