@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 
-from PySide6.QtCore import QDate, QSize, Qt, Signal
+from PySide6.QtCore import QDate, QSize, QTimer, Qt, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
@@ -149,6 +149,10 @@ class TimelinePage(QWidget):
         self._apps_busy = False
         self._generation = 0
         self._service_running = False
+        self._auto_timer = QTimer(self)
+        self._auto_timer.setInterval(10_000)
+        self._auto_timer.timeout.connect(self._auto_refresh)
+        self._auto_timer.start()
         self._build_ui()
         self._show_empty_state()
 
@@ -223,6 +227,14 @@ class TimelinePage(QWidget):
     def reload_applications(self) -> None:
         if self._ready:
             self._load_applications()
+
+    def _auto_refresh(self) -> None:
+        """Pick up snapshots captured while the page stays open."""
+        if not self._ready or self._busy or not self._service_running:
+            return
+        if not self.isVisible():
+            return
+        self.load_day()
 
     def set_service_running(self, running: bool) -> None:
         self._service_running = running

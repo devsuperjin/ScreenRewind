@@ -69,6 +69,7 @@ class MainWindow(QMainWindow):
         self._service_running = False
         self._paused = False
         self._consent_granted = False
+        self._last_status: dict = {}
         self._pending = 0
         self._mode: str | None = None
         self._embedding_state = "unknown"
@@ -239,7 +240,8 @@ class MainWindow(QMainWindow):
 
     def _update_record_bar(self, *, running: bool, capture_enabled: bool,
                            interval: float, backend: str,
-                           backend_state: str = "ready") -> None:
+                           backend_state: str = "ready",
+                           last_capture_ms: int | None = None) -> None:
         consent = self._consent_granted
         if running and backend_state == "starting":
             self._record_dot.setStyleSheet("font-size: 16px; color: #d9a13b;")
@@ -276,6 +278,10 @@ class MainWindow(QMainWindow):
         else:
             dot = "#e5484d"
             detail = f"every {interval:g}s · {backend}"
+            if last_capture_ms:
+                import datetime
+                stamp = datetime.datetime.fromtimestamp(last_capture_ms / 1000).strftime("%H:%M:%S")
+                detail += f" · last {stamp}"
             button = "Stop recording"
             button_style = "background: #e5484d; color: white;"
         self._record_dot.setStyleSheet(f"font-size: 16px; color: {dot};")
@@ -440,6 +446,7 @@ class MainWindow(QMainWindow):
         )
 
     def _apply_status(self, status: dict) -> None:
+        self._last_status = dict(status)
         previous_running = self._service_running
         previous_mode = self._mode
         mode = status.get("mode")
@@ -486,6 +493,7 @@ class MainWindow(QMainWindow):
             interval=float(status.get("interval_seconds", self._config.capture.interval_seconds)),
             backend=str(backend_name),
             backend_state=str(status.get("backend_state") or "ready"),
+            last_capture_ms=status.get("last_capture_ms"),
         )
         self._capture_label.setToolTip(
             f"Interval: {status.get('interval_seconds', '—')} s · "
@@ -556,6 +564,19 @@ class MainWindow(QMainWindow):
         self._capture_button.setEnabled(self._service_running and not busy)
         if not self._banner.isHidden():
             self._banner_button.setEnabled(not busy)
+
+    def _render_record_bar(self) -> None:
+        status = self._last_status
+        if not status:
+            return
+        self._update_record_bar(
+            running=bool(status.get("service_running")),
+            capture_enabled=bool(status.get("capture_enabled", self._config.capture.enabled)),
+            interval=float(status.get("interval_seconds", self._config.capture.interval_seconds)),
+            backend=str(status.get("backend") or self._config.capture.backend),
+            backend_state=str(status.get("backend_state") or "ready"),
+            last_capture_ms=status.get("last_capture_ms"),
+        )
 
     def start_service(self) -> None:
         if self._service_busy or self._service_running or not self._bootstrap_done:
@@ -697,6 +718,16 @@ class MainWindow(QMainWindow):
 
         def done(result: dict) -> None:
             self._action_busy = False
+            # Update immediately (the periodic status refresh may arrive later);
+            # otherwise a second click during that window acts on stale state.
+            self._paused = not resume
+            self._pause_button.setText(
+                "Resume recording" if self._paused else "Pause recording"
+            )
+            self._pause_action.setText(
+                "Resume recording" if self._paused else "Pause recording"
+            )
+            self._render_record_bar()
             if resume and result.get("reason") == "consent_required":
                 QMessageBox.information(
                     self,

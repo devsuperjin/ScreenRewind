@@ -113,6 +113,11 @@ class CaptureService:
         if self.paused:
             self.paused = False
             self._pause_reason = None
+            # Keep the very next frame so the user immediately sees that
+            # recording resumed, even if the screen has not changed.
+            self.detector.force_keep_next()
+            self._last_wall = time.time()
+            self._last_mono = time.monotonic()
             logger.info("capture resumed")
             if self._on_pause_changed:
                 self._on_pause_changed(False)

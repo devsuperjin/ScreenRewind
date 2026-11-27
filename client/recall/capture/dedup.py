@@ -81,13 +81,23 @@ class ChangeDetector:
         self.keyframe_interval_seconds = keyframe_interval_seconds
         self.stats = DedupStats()
         self._state: dict[str, FrameState] = {}
+        self._force_next = False
 
     def reset(self) -> None:
         self._state.clear()
 
+    def force_keep_next(self) -> None:
+        """Keep the next frame regardless of similarity (used when resuming)."""
+        self._force_next = True
+
     def evaluate(self, screen_id: str, exact_hash: str, perceptual_hash: str,
                  timestamp_ms: int, ocr_text: str | None = None) -> DedupDecision:
         self.stats.captured += 1
+        if self._force_next:
+            self._force_next = False
+            self._accept(screen_id, exact_hash, perceptual_hash, timestamp_ms, ocr_text)
+            self.stats.kept += 1
+            return DedupDecision(True, "resumed")
         previous = self._state.get(screen_id)
 
         # Periodic keyframe: always allow one screenshot per interval.

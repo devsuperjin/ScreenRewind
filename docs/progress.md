@@ -25,7 +25,7 @@ development host; nothing is estimated or invented.
 ```text
 # with the real embedding server running:
 RECALL_TEST_EMBEDDING_URL=http://127.0.0.1:8000/v1 uv run pytest -q
-108 passed, 1 skipped in 12.7s
+108 passed, 1 skipped in 11.5s
 
 # without a server (normal CI):
 uv run pytest -q
@@ -167,6 +167,21 @@ The UI gained a prominent **Screen recording** bar (top right):
 
 Verified live: portal restored, new snapshots indexed, pause persisted across a
 daemon restart, and the record bar rendered "Stop recording" in a captured frame.
+
+### "Start does not record" follow-up
+
+Resuming *did* call the daemon and clear the pause flag, but the first resumed frame
+was identical to the previous one, so change detection skipped it and the timeline
+(which loaded only once) showed nothing new — the UI looked dead. Fixed with:
+
+- a forced keyframe on resume (`ChangeDetector.force_keep_next`), so a new snapshot
+  is written within one interval even if the screen has not changed;
+- the timeline refreshes every 10 s while visible;
+- the record bar shows `last HH:MM:SS` so activity is visible at a glance;
+- optimistic UI state on toggle, removing the window where a quick second click
+  still acted on the stale paused value.
+
+Verified: 118 → 123 snapshots across a pause/resume cycle with a static screen.
 
 ## Known gaps / next steps
 
